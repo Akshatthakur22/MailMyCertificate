@@ -113,7 +113,7 @@ After completing the flow, confirm:
 | Are recipient lists shared between users? | No. They are stored in the organizer's browser (IndexedDB). |
 | Can recipients unsubscribe? | Yes. Every email has a footer link plus `List-Unsubscribe` and `List-Unsubscribe-Post` headers. |
 | Does the app use any AI/ML with Gmail data? | No. No AI or ML processing is applied to any Google user data. |
-| Is the app open source? | Yes. https://github.com/akshatthakur22/MailMyCertficate |
+| Is the app open source? | Yes. https://github.com/akshatthakur22/MailMyCertificate |
 | Privacy Policy URL | https://mailmycertificate.tech/privacy-policy |
 | Terms of Service URL | https://mailmycertificate.tech/terms-of-service |
 

@@ -72,3 +72,6 @@ src/app/admin/
 src/views/admin/
 src/components/admin/
 public/admin/
+
+# Private growth/launch drafts (not for the public repo)
+/.growth/
