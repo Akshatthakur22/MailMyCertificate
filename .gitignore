@@ -71,5 +71,4 @@ tmp/
 src/app/admin/
 src/views/admin/
 src/components/admin/
-src/lib/analytics/localCollector.ts
 public/admin/
