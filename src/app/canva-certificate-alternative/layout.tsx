@@ -12,7 +12,7 @@ import {
 const PATH = '/canva-certificate-alternative';
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Canva Certificate Alternative — Bulk Generate & Email PDFs',
+  title: 'Canva Certificate Alternative — Batch Certificates from Your Design',
   description:
     'Design once in Canva, bulk-generate personalized certificates in MailMyCertificate. Stop manual copy-paste per attendee. Free, local-first, Gmail delivery.',
   path: PATH,

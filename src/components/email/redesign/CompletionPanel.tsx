@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, PartyPopper, RefreshCw, Download, RotateCcw, XCircle, Loader2 } from 'lucide-react';
+import { CheckCircle2, PartyPopper, RefreshCw, Download, RotateCcw, MailX, XCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { EmailQueueItem } from '@/core/queue/emailQueue';
 import { AutoCleanupCountdown } from '@/components/session/AutoCleanupCountdown';
@@ -8,6 +8,7 @@ import { PrivacyNotice } from '@/components/session/PrivacyNotice';
 
 interface CompletionPanelProps {
   sent: number;
+  skippedItems: EmailQueueItem[];
   failed: number;
   total: number;
   totalTime: string;
@@ -24,6 +25,7 @@ interface CompletionPanelProps {
 
 export function CompletionPanel({
   sent,
+  skippedItems,
   failed,
   total,
   totalTime,
@@ -37,7 +39,7 @@ export function CompletionPanel({
   onKeepSession,
   showAutoCleanup = false,
 }: CompletionPanelProps) {
-  const successRate = total > 0 ? Math.round((sent / total) * 100) : 0;
+  const skipped = skippedItems.length;
   const allDelivered = failed === 0;
 
   return (
@@ -57,8 +59,10 @@ export function CompletionPanel({
           </span>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">
             {allDelivered 
-              ? '🎉 All certificates delivered' 
-              : `${sent} delivered — ${failed} to follow up`}
+              ? skipped > 0
+                ? `${sent} delivered, ${skipped} skipped`
+                : '🎉 All certificates delivered'
+              : `${sent} delivered, ${failed} failed`}
           </h2>
           <p className="mt-2 max-w-md text-sm leading-6 text-secondary">
             {sent} / {total} {total === 1 ? 'email was' : 'emails were'} sent successfully
@@ -70,7 +74,7 @@ export function CompletionPanel({
         <div className="mt-6 grid grid-cols-3 gap-3">
           <SummaryTile label="Sent" value={sent} tone="green" />
           <SummaryTile label="Failed" value={failed} tone={failed > 0 ? 'rose' : 'muted'} />
-          <SummaryTile label="Success rate" value={`${successRate}%`} tone="accent" />
+          <SummaryTile label="Unsubscribed" value={skipped} tone="muted" />
         </div>
 
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">
@@ -123,6 +127,25 @@ export function CompletionPanel({
           <PrivacyNotice compact />
         </div>
       </div>
+
+      {skipped > 0 && (
+        <div className="rounded-2xl border border-border bg-white shadow-sm">
+          <div className="flex items-center gap-2 border-b border-border px-5 py-4">
+            <MailX className="h-4 w-4 text-secondary" />
+            <h3 className="text-sm font-semibold text-foreground">
+              Skipped {skipped} unsubscribed {skipped === 1 ? 'recipient' : 'recipients'}
+            </h3>
+          </div>
+          <p className="px-5 pt-3 text-sm text-secondary">
+            They unsubscribed from your emails, so no certificate was sent. You can still download their PDF from the tool.
+          </p>
+          <ul className="max-h-72 divide-y divide-border overflow-y-auto">
+            {skippedItems.map((item) => (
+              <li key={item.id} className="truncate px-5 py-3 text-sm font-medium text-foreground">{item.recipient}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {failed > 0 && (
         <div className="rounded-2xl border border-border bg-white shadow-sm">

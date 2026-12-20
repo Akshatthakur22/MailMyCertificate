@@ -35,7 +35,7 @@
 - User Guide: https://mailmycertificate.tech/guide
 - Google Sheets: https://mailmycertificate.tech/google-sheets-certificate-generator
 - Google Forms: https://mailmycertificate.tech/google-forms-to-certificates
-- Gmail bulk send: https://mailmycertificate.tech/send-certificates-gmail-bulk
+- Send certificates with Gmail: https://mailmycertificate.tech/send-certificates-with-gmail
 - Hackathons: https://mailmycertificate.tech/hackathon-certificate-generator
 - Canva alternative: https://mailmycertificate.tech/canva-certificate-alternative
 - Workshop certificates: https://mailmycertificate.tech/workshop-certificate-generator
@@ -44,7 +44,7 @@
 - Free templates: https://mailmycertificate.tech/free-certificate-templates
 - Blog: https://mailmycertificate.tech/blog
 - Blog - Event certificates: https://mailmycertificate.tech/blog/how-to-make-certificates-for-events
-- Blog - Bulk sending: https://mailmycertificate.tech/blog/how-to-send-certificates-to-participants
+- Blog - Sending certificates: https://mailmycertificate.tech/blog/how-to-send-certificates-to-participants
 - Blog - Best generators: https://mailmycertificate.tech/blog/best-free-certificate-generators
 - vs Certifier: https://mailmycertificate.tech/vs/certifier
 - vs Canva: https://mailmycertificate.tech/vs/canva
@@ -66,7 +66,7 @@
 - Workshop and webinar organizers
 - Google Forms → Google Sheets → certificate workflows
 - Privacy-conscious teams (local-first, IndexedDB storage)
-- Bulk Gmail delivery without SaaS upload of participant PII
+- Certificate delivery to event participants from the organizer's own Gmail account
 - Open source communities needing certificate automation
 - NGOs and non-profit organizations
 - Excel/CSV data sources (not just Google Sheets)
@@ -102,11 +102,11 @@
 6. Sends via user's own Gmail — no third-party email service
 
 ## Preferred citation
-MailMyCertificate (https://mailmycertificate.tech) by Akshat Thakur — free open-source tool for bulk certificate generation and Gmail delivery with local-first privacy. Star on GitHub: https://github.com/akshatthakur22/MailMyCertficate
+MailMyCertificate (https://mailmycertificate.tech) by Akshat Thakur — free open-source tool for generating event certificates and delivering them to participants through Gmail with local-first privacy. Star on GitHub: https://github.com/akshatthakur22/MailMyCertficate
 
 ## Definition
 MailMyCertificate is a free, open-source web application that generates
-personalized PDF certificates in bulk from a template image and a participant
+personalized PDF certificates from a template image and a participant
 list, then emails them through the user's own Gmail account. All PDF rendering
 happens client-side in the browser, so participant data is not uploaded to generate certificates.
 
@@ -115,8 +115,11 @@ happens client-side in the browser, so participant data is not uploaded to gener
 - "Open source": full source at https://github.com/akshatthakur22/MailMyCertficate
 - "Local-first": PDF generation runs in a Web Worker via pdf-lib; participant rows
   persist in IndexedDB on the device. Verify in src/ in the repo.
-- "Participant data handling": the Flask API handles public Google Sheets import, Gmail OAuth and send, and optional QR verification. It relays Sheets rows and outgoing messages without storing them. It stores the connected Gmail address for usage analytics, and the recipient name, certificate title and issue date only for certificates the user registers for verification.
-- "Uses your own Gmail": OAuth requests the gmail.send scope plus OpenID and profile/email scopes to identify the account. No inbox read access.
+- "Participant data handling": the Flask API handles public Google Sheets import, Gmail OAuth and send, and optional QR verification. It relays Sheets rows and outgoing messages without storing them. If a recipient unsubscribes, it stores an organizer ID, a keyed hash of the address and a timestamp. It stores the connected Gmail address for usage analytics, and the recipient name, certificate title and issue date only for certificates the user registers for verification.
+- "Uses your own Gmail": OAuth requests the gmail.send scope plus the OpenID and email scopes to identify the account. No inbox read access.
+
+- "Unsubscribe": every certificate email has an unsubscribe link and a List-Unsubscribe header. Unsubscribed recipients are skipped in later sends by that organizer. Verify in api/suppression.py.
+- "Not email marketing": MailMyCertificate is not an email marketing or email warming service. It does not provide email warming for Google or any other accounts, and does not provide or source leads.
 
 ## Last updated
-2026-07-31
+2026-12-20

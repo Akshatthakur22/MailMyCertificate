@@ -260,7 +260,7 @@ attach_pdf("john_certificate.pdf")`}
               </h2>
               <p className="text-secondary leading-relaxed mb-8" data-speakable>
                 &quot;Privacy-first&quot; is easy to claim and hard to verify, so here is the
-                mechanism rather than the marketing. Three parts of the system matter, and all of
+                mechanism rather than a slogan. Three parts of the system matter, and all of
                 them are inspectable in the public repository.
               </p>
 
@@ -276,7 +276,7 @@ attach_pdf("john_certificate.pdf")`}
                   },
                   {
                     heading: 'The backend handles Sheets import, email and optional verification',
-                    body: 'A small Flask API on Vercel does three jobs. It fetches public Google Sheets and passes the rows straight back to your browser. It handles the Gmail OAuth exchange and send call; it requests gmail.send plus OpenID and profile/email scopes to identify the connected account; it cannot read your inbox or contacts. It receives the message and attachment when you send, and the backend analytics database records the connected account email alongside usage aggregates. If you turn on QR verification, it stores the recipient name, certificate title and issue date so the link can be checked.',
+                    body: 'A small Flask API on Vercel does three jobs. It fetches public Google Sheets and passes the rows straight back to your browser. It handles the Gmail OAuth exchange and send call; it requests gmail.send plus the OpenID and email scopes to identify the connected account; it cannot read your inbox or contacts. It receives the message and attachment when you send, and the backend analytics database records the connected account email alongside usage aggregates. If you turn on QR verification, it stores the recipient name, certificate title and issue date so the link can be checked.',
                   },
                   {
                     heading: 'Analytics deliberately exclude participant data',

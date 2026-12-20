@@ -45,6 +45,6 @@ export const GOOGLE_SHEETS_HOW_TO_STEPS = [
   },
   {
     name: 'Generate PDFs and send via Gmail',
-    text: 'Generate personalized certificates locally, download a ZIP, or connect Gmail OAuth to send bulk email with attachments.',
+    text: 'Generate personalized certificates locally, download a ZIP, or connect Gmail to send each participant their certificate.',
   },
 ] as const;

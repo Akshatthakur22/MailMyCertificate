@@ -34,7 +34,7 @@ export default function HackathonCertificateGeneratorPage() {
 
             <p className="text-lg md:text-xl text-secondary leading-relaxed mb-4">
               <strong>Answer:</strong> Use MailMyCertificate to generate personalized hackathon
-              certificates in bulk — import participants from Devfolio, Unstop, Google Forms, or any
+              certificates for every participant — import participants from Devfolio, Unstop, Google Forms, or any
               CSV export, upload your template, and create hundreds of PDFs locally in seconds.
               Send via Gmail or download as ZIP.
             </p>
@@ -120,7 +120,7 @@ export default function HackathonCertificateGeneratorPage() {
                 <thead>
                   <tr className="border-b border-border bg-muted/30">
                     <th scope="col" className="p-4 font-semibold text-foreground">Approach</th>
-                    <th scope="col" className="p-4 font-semibold text-foreground">Bulk generation</th>
+                    <th scope="col" className="p-4 font-semibold text-foreground">Batch generation</th>
                     <th scope="col" className="p-4 font-semibold text-foreground">Privacy</th>
                     <th scope="col" className="p-4 font-semibold text-foreground">Cost</th>
                   </tr>
@@ -140,7 +140,7 @@ export default function HackathonCertificateGeneratorPage() {
                   </tr>
                   <tr>
                     <th scope="row" className="p-4 font-semibold text-foreground text-left">SaaS platforms (Certifier, etc.)</th>
-                    <td className="p-4"><Check size={16} className="inline text-green-700" aria-hidden="true" /> Bulk via cloud</td>
+                    <td className="p-4"><Check size={16} className="inline text-green-700" aria-hidden="true" /> Batch via cloud</td>
                     <td className="p-4">Data uploaded to vendor</td>
                     <td className="p-4">Paid tiers</td>
                   </tr>

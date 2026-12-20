@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react';
 export const metadata: Metadata = {
   title: '404 — Page not found | MailMyCertificate',
   description:
-    "The page you're looking for doesn't exist. Head back to MailMyCertificate to send certificates in bulk.",
+    "The page you're looking for doesn't exist. Head back to MailMyCertificate to create certificates for your event participants.",
   robots: { index: false, follow: true },
 };
 

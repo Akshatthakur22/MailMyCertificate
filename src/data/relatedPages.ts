@@ -29,9 +29,9 @@ const PAGE_REGISTRY = {
     label: 'Google Forms to certificates',
     blurb: 'Turn form responses into certificates, with the Forms to Sheets link explained.',
   },
-  gmailBulk: {
-    href: '/send-certificates-gmail-bulk',
-    label: 'Bulk Gmail delivery',
+  gmailSend: {
+    href: '/send-certificates-with-gmail',
+    label: 'Send with Gmail',
     blurb: 'How OAuth sending works, what the gmail.send scope covers, and Gmail sending limits.',
   },
   hackathon: {
@@ -52,7 +52,7 @@ const PAGE_REGISTRY = {
   vsCanva: {
     href: '/vs/canva',
     label: 'MailMyCertificate vs Canva',
-    blurb: 'When to use Canva for design, when to use MailMyCertificate for bulk automation, and how to combine both.',
+    blurb: 'When to use Canva for design, when to use MailMyCertificate for batch generation, and how to combine both.',
   },
   vsCertifyem: {
     href: '/vs/certifyem',
@@ -67,7 +67,7 @@ const PAGE_REGISTRY = {
   webinar: {
     href: '/webinar-certificate-generator',
     label: 'Webinar certificate generator',
-    blurb: 'Generate certificates for online events with optional attendance tracking and bulk delivery.',
+    blurb: 'Generate certificates for online events with optional attendance tracking and email delivery.',
   },
   excel: {
     href: '/certificate-generator-from-excel',
@@ -82,12 +82,12 @@ const PAGE_REGISTRY = {
   blogEvents: {
     href: '/blog/how-to-make-certificates-for-events',
     label: 'How to make certificates for events',
-    blurb: 'Template design, data cleanup and bulk generation for hackathons, workshops and webinars.',
+    blurb: 'Template design, data cleanup and batch generation for hackathons, workshops and webinars.',
   },
   blogSending: {
     href: '/blog/how-to-send-certificates-to-participants',
     label: 'How to send certificates to participants',
-    blurb: 'Bulk Gmail sending, email copy people open, and what to do about bounces.',
+    blurb: 'Sending each participant their certificate with Gmail, and what to do about bounces.',
   },
   blogBest: {
     href: '/blog/best-free-certificate-generators',
@@ -97,7 +97,7 @@ const PAGE_REGISTRY = {
   blog: {
     href: '/blog',
     label: 'Blog & guides',
-    blurb: 'Articles on certificate creation, bulk delivery, best practices, and tool comparisons.',
+    blurb: 'Articles on certificate creation, delivery to participants, best practices, and tool comparisons.',
   },
   about: {
     href: '/about',
@@ -121,15 +121,15 @@ export type PageKey = keyof typeof PAGE_REGISTRY;
 /** Contextual "related pages" graph. Each page points at topically adjacent pages. */
 export const RELATED_PAGES = {
   home: ['guide', 'googleSheets', 'hackathon', 'certifier', 'workshop', 'blog'],
-  guide: ['googleSheets', 'googleForms', 'gmailBulk', 'canva', 'excel', 'blog'],
-  googleSheets: ['googleForms', 'guide', 'gmailBulk', 'canva', 'excel', 'workshop'],
-  googleForms: ['googleSheets', 'guide', 'gmailBulk', 'hackathon', 'workshop', 'webinar'],
-  gmailBulk: ['guide', 'googleSheets', 'hackathon', 'privacy', 'blogSending', 'excel'],
-  hackathon: ['gmailBulk', 'googleForms', 'canva', 'guide', 'webinar', 'blogEvents'],
+  guide: ['googleSheets', 'googleForms', 'gmailSend', 'canva', 'excel', 'blog'],
+  googleSheets: ['googleForms', 'guide', 'gmailSend', 'canva', 'excel', 'workshop'],
+  googleForms: ['googleSheets', 'guide', 'gmailSend', 'hackathon', 'workshop', 'webinar'],
+  gmailSend: ['guide', 'googleSheets', 'hackathon', 'privacy', 'blogSending', 'excel'],
+  hackathon: ['gmailSend', 'googleForms', 'canva', 'guide', 'webinar', 'blogEvents'],
   canva: ['guide', 'googleSheets', 'hackathon', 'certifier', 'vsCanva', 'workshop'],
   workshop: ['guide', 'googleSheets', 'webinar', 'hackathon', 'templates', 'blogEvents'],
   webinar: ['googleForms', 'workshop', 'excel', 'templates', 'blog', 'guide'],
-  excel: ['googleSheets', 'guide', 'gmailBulk', 'templates', 'workshop', 'blog'],
+  excel: ['googleSheets', 'guide', 'gmailSend', 'templates', 'workshop', 'blog'],
   templates: ['workshop', 'webinar', 'excel', 'canva', 'blog', 'guide'],
   blog: ['guide', 'workshop', 'webinar', 'excel', 'templates', 'contact'],
   certifier: ['canva', 'guide', 'privacy', 'about', 'vsCanva', 'vsCertifyem'],
@@ -138,7 +138,7 @@ export const RELATED_PAGES = {
   about: ['guide', 'privacy', 'contact', 'certifier', 'blog'],
   contact: ['guide', 'about', 'privacy', 'certifier', 'blog'],
   blogEvents: ['guide', 'hackathon', 'workshop', 'webinar', 'templates', 'blogSending'],
-  blogSending: ['gmailBulk', 'googleSheets', 'googleForms', 'guide', 'excel', 'blogEvents'],
+  blogSending: ['gmailSend', 'googleSheets', 'googleForms', 'guide', 'excel', 'blogEvents'],
   blogBest: ['canva', 'certifier', 'vsCertifyem', 'vsCanva', 'guide', 'blogSending'],
 } as const satisfies Record<string, readonly PageKey[]>;
 

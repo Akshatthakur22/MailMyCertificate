@@ -6,9 +6,9 @@ import { GuideStructuredData } from '@/components/seo/GuideStructuredData';
 import { SpeakableSchema } from '@/components/seo/SpeakableSchema';
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'How to Generate Bulk Certificates from CSV or Sheets',
+  title: 'How to Generate Certificates from CSV or Sheets',
   description:
-    'Step-by-step guide to generating personalized PDF certificates from CSV or Google Sheets and bulk emailing them via Gmail. Runs locally in your browser.',
+    'Step-by-step guide to generating personalized PDF certificates from CSV or Google Sheets and sending them to participants via Gmail. Runs locally in your browser.',
   path: '/guide',
   keywords: [...SEO_KEYWORDS.guide, ...SEO_KEYWORDS.home.slice(0, 4)],
   datePublished: PAGE_DATES['/guide'].published,

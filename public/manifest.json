@@ -1,7 +1,7 @@
 {
   "name": "MailMyCertificate",
   "short_name": "MailMyCert",
-  "description": "Bulk certificate generation tool, locally in your browser.",
+  "description": "Generate event certificates in your browser and send them to participants.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAFAF7",

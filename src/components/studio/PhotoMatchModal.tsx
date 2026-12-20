@@ -121,7 +121,7 @@ export function PhotoMatchModal({ isOpen, onClose }: PhotoMatchModalProps) {
                 <div className="flex items-center justify-between border-b border-border/60 pb-3">
                     <div className="flex items-center gap-2">
                         <ImageIcon size={18} className="text-accent" />
-                        <h3 className="font-semibold text-foreground text-base">Bulk Photo Auto-Matcher</h3>
+                        <h3 className="font-semibold text-foreground text-base">Photo Auto-Matcher</h3>
                     </div>
                     <button onClick={onClose} className="text-secondary hover:text-foreground">
                         <X size={18} />
@@ -139,7 +139,7 @@ export function PhotoMatchModal({ isOpen, onClose }: PhotoMatchModalProps) {
                 <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-border hover:border-accent rounded-xl cursor-pointer bg-slate-50/50 transition-colors">
                     <Upload size={24} className="text-secondary mb-2" />
                     <span className="text-xs font-semibold text-foreground">
-                        {photos.length > 0 ? `${photos.length} photos selected` : 'Select or drop bulk photos'}
+                        {photos.length > 0 ? `${photos.length} photos selected` : 'Select or drop photos'}
                     </span>
                     <span className="text-[11px] text-secondary mt-0.5">JPG, PNG, WebP (select multiple files)</span>
                     <input

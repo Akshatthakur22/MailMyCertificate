@@ -3,11 +3,11 @@ import type { EmailQueueItem, QueueItemStatus } from '@/types/queue';
 
 export type QueueCreateItem = Pick<
   EmailQueueItem,
-  'rowId' | 'recipient' | 'displayName' | 'subject' | 'body'
+  'rowId' | 'recipient' | 'displayName' | 'subject' | 'body' | 'eventName' | 'organizerName'
 > &
   Partial<Pick<EmailQueueItem, 'maxAttempts'>>;
 
-const TERMINAL_STATUSES = new Set<QueueItemStatus>(['sent', 'failed']);
+const TERMINAL_STATUSES = new Set<QueueItemStatus>(['sent', 'skipped', 'failed']);
 const ACTIVE_STATUSES = new Set<QueueItemStatus>(['pending', 'sending', 'retry', 'interrupted']);
 
 export function getQueueItemId(sessionId: string, rowId: number): string {
@@ -23,6 +23,8 @@ function toStoredItem(item: EmailQueueItem): QueueItem {
     displayName: item.displayName,
     subject: item.subject,
     body: item.body,
+    eventName: item.eventName,
+    organizerName: item.organizerName,
     status: item.status,
     attempts: item.attempts,
     maxAttempts: item.maxAttempts,
@@ -43,6 +45,8 @@ function fromStoredItem(item: QueueItem): EmailQueueItem {
     displayName: item.displayName,
     subject: item.subject,
     body: item.body,
+    eventName: item.eventName ?? '',
+    organizerName: item.organizerName ?? '',
     status: item.status,
     attempts: item.attempts,
     maxAttempts: item.maxAttempts,
@@ -65,6 +69,8 @@ export class QueueRepository {
       displayName: item.displayName,
       subject: item.subject,
       body: item.body,
+      eventName: item.eventName,
+      organizerName: item.organizerName,
       status: 'pending',
       attempts: 0,
       maxAttempts: item.maxAttempts ?? 3,

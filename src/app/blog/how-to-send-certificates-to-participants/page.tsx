@@ -38,13 +38,13 @@ export default function BlogPostSendCertificates() {
         <div className="container-width max-w-3xl prose prose-sm md:prose-base max-w-none">
           <article className="space-y-8 text-landing-secondary">
             <p className="text-lg leading-relaxed text-landing-ink font-medium">
-              Sending hundreds of certificates one at a time would take days. Discover the fastest, most reliable ways to deliver certificates in bulk using automation, email templates, and smart tools.
+              Sending hundreds of certificates one at a time would take days. Discover the fastest, most reliable ways to deliver each participant their certificate after your event.
             </p>
 
             <div className="bg-landing-section-alt/40 border border-landing-rule/30 rounded-lg p-6 md:p-8">
-              <h3 className="text-xl font-semibold text-landing-ink mb-4">Why Bulk Sending Matters</h3>
+              <h3 className="text-xl font-semibold text-landing-ink mb-4">Why Batch Delivery Helps</h3>
               <p>
-                The difference between manually sending 400 emails vs. bulk sending:
+                The difference between attaching 400 certificates by hand and sending them as one batch:
               </p>
               <ul className="mt-4 space-y-2">
                 <li className="flex gap-3">
@@ -53,12 +53,12 @@ export default function BlogPostSendCertificates() {
                 </li>
                 <li className="flex gap-3">
                   <span className="text-landing-accent font-bold">•</span>
-                  <span><strong className="text-landing-ink">Bulk:</strong> 5 minutes + zero errors + tracking</span>
+                  <span><strong className="text-landing-ink">Batch:</strong> Each certificate is matched to its participant from your list</span>
                 </li>
               </ul>
             </div>
 
-            <h2 className="text-3xl font-semibold text-landing-ink pt-4">Method 1: Gmail Bulk Send (Recommended)</h2>
+            <h2 className="text-3xl font-semibold text-landing-ink pt-4">Method 1: Send with Gmail (Recommended)</h2>
             <p>
               The simplest and most reliable method for most organizations.
             </p>
@@ -73,15 +73,15 @@ export default function BlogPostSendCertificates() {
             </ol>
 
             <p>
-              Learn more about <Link href="/send-certificates-gmail-bulk" className="text-landing-accent hover:underline font-semibold">bulk Gmail sending</Link> or explore alternatives like <Link href="/google-sheets-certificate-generator" className="text-landing-accent hover:underline">Google Sheets integration</Link>.
+              Learn more about <Link href="/send-certificates-with-gmail" className="text-landing-accent hover:underline font-semibold">sending certificates with Gmail</Link> or explore alternatives like <Link href="/google-sheets-certificate-generator" className="text-landing-accent hover:underline">Google Sheets integration</Link>.
             </p>
 
             <h3 className="text-2xl font-semibold text-landing-ink pt-4">Why Gmail?</h3>
             <ul className="space-y-3 pl-6">
-              <li><strong className="text-landing-ink">Trusted delivery:</strong> Gmail's infrastructure ensures high delivery rates</li>
-              <li><strong className="text-landing-ink">Your reputation:</strong> Emails come from your domain, not a third party</li>
-              <li><strong className="text-landing-ink">Open rates:</strong> Participants recognize and trust your organization</li>
-              <li><strong className="text-landing-ink">DKIM/SPF ready:</strong> Automatic authentication prevents spam flagging</li>
+              <li><strong className="text-landing-ink">Your own account:</strong> Certificates are sent by your Gmail account, and appear in your Sent folder</li>
+              <li><strong className="text-landing-ink">Familiar sender:</strong> Emails come from your address, not a third party</li>
+              <li><strong className="text-landing-ink">Easy replies:</strong> Participants can reply to you about a misspelled name</li>
+              <li><strong className="text-landing-ink">Easy to unsubscribe:</strong> Every email has an unsubscribe link, and people who unsubscribe are skipped next time</li>
             </ul>
 
             <div className="bg-landing-section-alt/40 border border-landing-rule/30 rounded-lg p-6 md:p-8 my-8">
@@ -100,10 +100,10 @@ export default function BlogPostSendCertificates() {
             <ul className="space-y-3 pl-6">
               <li><strong className="text-landing-ink">SendGrid:</strong> Transactional email service, 100 free emails/day, then paid plans</li>
               <li><strong className="text-landing-ink">Mailgun:</strong> Developer-friendly, great for custom integrations</li>
-              <li><strong className="text-landing-ink">Benefit:</strong> Higher sending volumes on paid plans, detailed delivery tracking, bounce handling</li>
+              <li><strong className="text-landing-ink">Benefit:</strong> Higher sending volumes on paid plans, delivery reports, bounce handling</li>
             </ul>
 
-            <h2 className="text-3xl font-semibold text-landing-ink pt-4">Best Practices for Bulk Email</h2>
+            <h2 className="text-3xl font-semibold text-landing-ink pt-4">Best Practices for Certificate Emails</h2>
 
             <h3 className="text-2xl font-semibold text-landing-ink">1. Personalize the Subject Line</h3>
             <p>
@@ -126,36 +126,34 @@ export default function BlogPostSendCertificates() {
               <p className="mt-3">Best,<br/>The [organization] Team</p>
             </div>
 
-            <h3 className="text-2xl font-semibold text-landing-ink pt-4">3. Timing Matters</h3>
+            <h3 className="text-2xl font-semibold text-landing-ink pt-4">3. Send While the Event Is Fresh</h3>
             <ul className="space-y-2 pl-6">
-              <li>• <strong className="text-landing-ink">Send within 24 hours</strong> of event completion for maximum engagement</li>
-              <li>• <strong className="text-landing-ink">Avoid weekends and late nights</strong> for better open rates</li>
-              <li>• <strong className="text-landing-ink">Tuesday-Thursday, 10 AM</strong> is typically optimal</li>
+              <li>• <strong className="text-landing-ink">Send within 24 hours</strong> of the event if you can, while participants expect it</li>
+              <li>• <strong className="text-landing-ink">Only email participants</strong> who took part and agreed to receive their certificate by email</li>
             </ul>
 
-            <h3 className="text-2xl font-semibold text-landing-ink pt-4">4. Track Delivery</h3>
+            <h3 className="text-2xl font-semibold text-landing-ink pt-4">4. Check Delivery</h3>
             <ul className="space-y-2 pl-6">
-              <li>• <strong className="text-landing-ink">Monitor bounces:</strong> Identify bad email addresses</li>
-              <li>• <strong className="text-landing-ink">Check open rates:</strong> See who's downloading certificates</li>
-              <li>• <strong className="text-landing-ink">Re-send to bounces:</strong> Try alternative emails if available</li>
+              <li>• <strong className="text-landing-ink">Check for bounces:</strong> Gmail returns a notice to your inbox when an address is wrong</li>
+              <li>• <strong className="text-landing-ink">Correct typos:</strong> Ask the participant for the right address, fix your list, and send again</li>
             </ul>
 
             <h2 className="text-3xl font-semibold text-landing-ink pt-4">Common Mistakes to Avoid</h2>
             <ul className="space-y-3 pl-6">
               <li><strong className="text-landing-ink">❌ Wrong email address:</strong> Always verify recipient emails before sending</li>
-              <li><strong className="text-landing-ink">❌ Generic subject:</strong> Low open rates if it looks like spam</li>
+              <li><strong className="text-landing-ink">❌ Vague subject:</strong> Name the event so participants recognize the email</li>
               <li><strong className="text-landing-ink">❌ Sending all at once:</strong> May hit Gmail&apos;s daily limit; spread large lists across days</li>
               <li><strong className="text-landing-ink">❌ Forgetting attachments:</strong> Test with one recipient first</li>
-              <li><strong className="text-landing-ink">❌ No follow-up:</strong> Some emails may bounce—have a backup plan</li>
+              <li><strong className="text-landing-ink">❌ Ignoring bounces:</strong> Share the PDF another way if an address does not work</li>
             </ul>
 
             <h2 className="text-3xl font-semibold text-landing-ink pt-4">Your Next Step</h2>
             <p>
-              Ready to send your certificates? MailMyCertificate handles the entire workflow—from certificate generation to bulk Gmail delivery—without leaving the platform.
+              Ready to send your certificates? MailMyCertificate handles the entire workflow—from certificate generation to Gmail delivery—without leaving the platform.
             </p>
             <p className="pt-4">
               <Link href="/tool" className="inline-flex items-center gap-2 px-6 py-3 bg-landing-accent text-white font-semibold rounded-lg hover:bg-landing-accent/90 transition-colors">
-                Send Your First Bulk Certificates
+                Send Certificates to Your Participants
                 <ArrowRight size={18} />
               </Link>
             </p>

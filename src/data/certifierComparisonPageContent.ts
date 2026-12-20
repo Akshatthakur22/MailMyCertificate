@@ -2,7 +2,7 @@ export const CERTIFIER_COMPARISON_FAQS = [
   {
     question: 'Is MailMyCertificate a direct replacement for Certifier?',
     answer:
-      'For bulk PDF generation and Gmail delivery from CSV or Google Sheets — yes, if you want a free, local-first tool. Certifier offers a managed verification portal, analytics, and CRM integrations that MailMyCertificate does not provide.',
+      'For batch PDF generation and Gmail delivery from CSV or Google Sheets — yes, if you want a free, local-first tool. Certifier offers a managed verification portal, analytics, and CRM integrations that MailMyCertificate does not provide.',
   },
   {
     question: 'Which tool is better for privacy?',
@@ -22,7 +22,7 @@ export const CERTIFIER_COMPARISON_FAQS = [
   {
     question: 'Which should hackathon organizers choose?',
     answer:
-      'Choose MailMyCertificate if you need free bulk send from your Gmail with no signup and local data handling. Choose Certifier if you need branded verification portals and recipient analytics.',
+      'Choose MailMyCertificate if you need free certificate delivery from your own Gmail with no signup and local data handling. Choose Certifier if you need branded verification portals and recipient analytics.',
   },
 ] as const;
 

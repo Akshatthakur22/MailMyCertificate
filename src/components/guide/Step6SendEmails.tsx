@@ -104,7 +104,7 @@ export function Step6SendEmails() {
                   <div className="text-accent font-bold text-lg flex-shrink-0">3</div>
                   <div>
                     <div className="font-semibold text-foreground">Monitor delivery</div>
-                    <div className="text-sm text-secondary">Track each email in real-time—green checkmarks show successful sends</div>
+                    <div className="text-sm text-secondary">See which emails were sent, which failed, and who was skipped because they unsubscribed</div>
                   </div>
                 </div>
 
@@ -112,7 +112,7 @@ export function Step6SendEmails() {
                   <div className="text-accent font-bold text-lg flex-shrink-0">4</div>
                   <div>
                     <div className="font-semibold text-foreground">Gmail rate limits</div>
-                    <div className="text-sm text-secondary">Typically ~400 emails per batch; wait a few hours to send more</div>
+                    <div className="text-sm text-secondary">Up to 400 certificates per batch; Gmail sets your daily limit</div>
                   </div>
                 </div>
               </div>
@@ -121,7 +121,7 @@ export function Step6SendEmails() {
               <div className="bg-accent/5 rounded-lg p-4 border-l-2 border-accent/30 mt-6">
                 <div className="font-semibold text-foreground text-sm mb-1">What happens next</div>
                 <div className="text-sm text-secondary">
-                  Once sent, certificates land in inboxes within seconds. Participants can download PDFs directly or access them through email links.
+                  Once sent, certificates land in inboxes within seconds. Each email has the PDF attached and an unsubscribe link in the footer.
                 </div>
               </div>
             </div>

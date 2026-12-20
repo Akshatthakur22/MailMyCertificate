@@ -6,7 +6,7 @@ const PATH = '/blog/best-free-certificate-generators';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Best Free Certificate Generators 2026',
-  description: 'Compare free certificate generators for bulk creation and email delivery. Learn which tools are best for events, hackathons, workshops, and training programs.',
+  description: 'Compare free certificate generators for creating a certificate per participant and emailing it. Learn which tools are best for events, hackathons, workshops, and training programs.',
   path: PATH,
   keywords: [
     'free certificate generators',

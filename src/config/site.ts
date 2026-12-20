@@ -1,5 +1,5 @@
 /**
- * Single source of truth for public app URL (marketing + OAuth + metadata).
+ * Single source of truth for public app URL (website + OAuth + metadata).
  * Set APP_URL or NEXT_PUBLIC_APP_URL in production (e.g. https://mailmycertificate.tech).
  */
 export const PRODUCTION_APP_URL = 'https://mailmycertificate.tech';

@@ -1,5 +1,6 @@
 """Regression tests for encrypted credentials in Flask's existing session cookie."""
 
+import io
 import json
 import os
 import sys
@@ -221,13 +222,17 @@ class OAuthSessionCredentialTests(unittest.TestCase):
             current_session['email'] = 'organizer@example.test'
 
         with patch.object(oauth_api, 'build', return_value=FakeGmailService()), \
+             patch.object(oauth_api.suppression, 'is_suppressed', return_value=False), \
              patch.object(oauth_api, 'record_event'), \
              patch.object(oauth_api, 'upsert_session'):
-            response = client.post('/api/send-email', json={
+            response = client.post('/api/send-email', data={
                 'recipient': 'recipient@example.test',
                 'subject': 'Certificate',
                 'body': 'Your certificate is attached.',
-            })
+                'event_name': 'HackFest',
+                'organizer_name': 'Code Club',
+                'attachment': (io.BytesIO(b'%PDF-1.7 test'), 'certificate.pdf'),
+            }, content_type='multipart/form-data')
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()['message_id'], 'test-message-id')

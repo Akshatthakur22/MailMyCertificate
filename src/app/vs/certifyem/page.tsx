@@ -124,7 +124,7 @@ export default function CertifyemComparisonPage() {
                   {[
                     'No Google Workspace account or add-on budget',
                     'Privacy matters — participant data must stay local',
-                    'You need free bulk exports with no per-certificate fees',
+                    'You need free batch exports with no per-certificate fees',
                     'You already have data in CSV or any spreadsheet',
                     'You want an open-source, auditable tool',
                     'You prefer sending from your own Gmail account',

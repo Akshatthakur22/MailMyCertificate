@@ -36,7 +36,7 @@ export class EmailQueue {
     this.certificateResolver = resolver;
   }
 
-  async createCampaign(sessionId: string, items: QueueCreateItem[]) {
+  async createBatch(sessionId: string, items: QueueCreateItem[]) {
     this.sessionId = sessionId;
     const queueItems = await this.repository.createQueue(sessionId, items, { replace: true });
     this.setItems(queueItems);
@@ -44,7 +44,7 @@ export class EmailQueue {
     return this.getState();
   }
 
-  async loadCampaign(sessionId: string, options: { markInterrupted?: boolean } = {}) {
+  async loadBatch(sessionId: string, options: { markInterrupted?: boolean } = {}) {
     this.sessionId = sessionId;
     if (options.markInterrupted) {
       await this.repository.markInterrupted(sessionId);
@@ -163,7 +163,7 @@ export class EmailQueue {
     const recentItems = this.state.items.filter((item) => Date.now() - item.updatedAt < 10000);
     if (recentItems.length === 0) return;
 
-    const successRate = recentItems.filter((item) => item.status === 'sent').length / recentItems.length;
+    const successRate = recentItems.filter((item) => item.status === 'sent' || item.status === 'skipped').length / recentItems.length;
     if (successRate > 0.9) {
       this.currentDelay = Math.max(this.config.baseDelay, this.currentDelay * 0.9);
     } else if (successRate < 0.7) {
@@ -198,11 +198,15 @@ export class EmailQueue {
         recipient: sendingItem.recipient,
         subject: sendingItem.subject,
         body: sendingItem.body,
+        eventName: sendingItem.eventName,
+        organizerName: sendingItem.organizerName,
         certificate: certificateData,
       });
 
       if (result.success) {
         await this.persistItemStatus(sendingItem.id, 'sent', { sentAt: Date.now() });
+      } else if (result.skipped) {
+        await this.persistItemStatus(sendingItem.id, 'skipped');
       } else {
         const error = result.error || 'Unknown error';
         await this.persistItemStatus(sendingItem.id, 'failed', {
@@ -251,6 +255,9 @@ export class EmailQueue {
           case 'sent':
             acc.sent++;
             break;
+          case 'skipped':
+            acc.skipped++;
+            break;
           case 'failed':
             acc.failed++;
             break;
@@ -268,7 +275,7 @@ export class EmailQueue {
         }
         return acc;
       },
-      { total: 0, sent: 0, failed: 0, pending: 0, retry: 0, interrupted: 0 }
+      { total: 0, sent: 0, skipped: 0, failed: 0, pending: 0, retry: 0, interrupted: 0 }
     );
   }
 
@@ -323,7 +330,7 @@ export class EmailQueue {
       items: [],
       isProcessing: false,
       currentSendingIds: [],
-      stats: { total: 0, sent: 0, failed: 0, pending: 0, retry: 0, interrupted: 0 },
+      stats: { total: 0, sent: 0, skipped: 0, failed: 0, pending: 0, retry: 0, interrupted: 0 },
     };
   }
 }

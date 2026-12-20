@@ -87,7 +87,7 @@ Connect on [GitHub](https://github.com/akshatthakur22) • [LinkedIn](https://ww
 
 | Page | Purpose |
 |------|---------|
-| `/` | Landing + marketing |
+| `/` | Landing page |
 | `/guide` | How-to, FAQs, OAuth walkthrough |
 | `/about` | Project story |
 | `/contact` | Contact |
@@ -260,6 +260,8 @@ Alternatively, with the [Vercel CLI](https://vercel.com/docs/cli): `vercel dev -
 | `APP_URL` | `https://mailmycertificate.tech` |
 | `NEXT_PUBLIC_APP_URL` | `https://mailmycertificate.tech` |
 | `FLASK_SECRET_KEY` | long random string |
+| `UNSUBSCRIBE_SECRET` | `openssl rand -hex 32`; required to send, and never change it once set |
+| `DATABASE_URL` | PostgreSQL URL; required to send, because it stores the unsubscribe list |
 | `GOOGLE_CREDENTIALS_JSON` | full OAuth client JSON (single line) |
 
 3. Ensure `vercel.json` uses `experimentalServices` (already in repo).

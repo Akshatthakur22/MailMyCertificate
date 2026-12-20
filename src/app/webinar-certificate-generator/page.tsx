@@ -31,7 +31,7 @@ export default function WebinarCertificateGeneratorPage() {
               <strong>Answer:</strong> Export your webinar attendee list from Zoom, Google Meet, or
               your registration form as CSV, import it into MailMyCertificate, and generate
               personalized attendance certificates for every participant locally in your browser —
-              then send via Gmail in bulk. Free, no account required.
+              then send each attendee theirs via Gmail. Free, no account required.
             </p>
             <p className="text-secondary leading-relaxed mb-8">
               Works for online workshops, live webinars, recorded sessions, and any event where
@@ -43,9 +43,9 @@ export default function WebinarCertificateGeneratorPage() {
                 Generate webinar certificates
                 <ArrowRight className="ml-2 w-5 h-5" />
               </TrackToolCta>
-              <Link href="/send-certificates-gmail-bulk"
+              <Link href="/send-certificates-with-gmail"
                 className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
-                Gmail bulk send guide
+                Gmail sending guide
               </Link>
             </div>
             <LastUpdated path="/webinar-certificate-generator" />
@@ -56,7 +56,7 @@ export default function WebinarCertificateGeneratorPage() {
         <section className="py-16 md:py-20 border-b border-border/50" aria-labelledby="steps-heading">
           <div className="container-width max-w-4xl">
             <h2 id="steps-heading" className="text-2xl md:text-3xl font-bold tracking-tight mb-4">
-              How to generate webinar certificates in bulk
+              How to generate webinar certificates for all attendees
             </h2>
             <ol className="space-y-6 list-none pl-0">
               {WEBINAR_HOW_TO_STEPS.map((step, index) => (
@@ -123,7 +123,7 @@ export default function WebinarCertificateGeneratorPage() {
           </div>
         </section>
 
-        <RelatedPages pageKey="gmailBulk" />
+        <RelatedPages pageKey="gmailSend" />
       </main>
       <ProductFooter />
     </div>

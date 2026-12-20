@@ -14,7 +14,7 @@ const PATH = '/google-sheets-certificate-generator';
 export const metadata: Metadata = createPageMetadata({
   title: 'Google Sheets Certificate Generator — Free',
   description:
-    'Generate personalized certificates straight from a public Google Sheets URL. PDFs are created locally in your browser, then sent in bulk via Gmail. Free.',
+    'Generate personalized certificates straight from a public Google Sheets URL. PDFs are created locally in your browser, then sent to each participant via Gmail. Free.',
   path: PATH,
   keywords: [...SEO_KEYWORDS.googleSheets],
   datePublished: PAGE_DATES['/google-sheets-certificate-generator'].published,

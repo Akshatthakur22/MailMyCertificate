@@ -34,7 +34,7 @@ export default function CanvaComparisonPage() {
             <p className="text-lg md:text-xl text-secondary leading-relaxed mb-4">
               <strong>Answer:</strong> Canva is the best tool for <em>designing</em> one beautiful
               certificate. MailMyCertificate is the tool for <em>automating</em> hundreds of them.
-              They work best together — design in Canva, export as PNG, then bulk generate and email
+              They work best together — design in Canva, export as PNG, then batch generate and email
               in MailMyCertificate. Free, and your participant list stays in your browser.
             </p>
             <p className="text-secondary leading-relaxed mb-8">
@@ -64,7 +64,7 @@ export default function CanvaComparisonPage() {
             </h2>
             <p className="text-secondary leading-relaxed mb-8 max-w-3xl" data-speakable>
               Canva and MailMyCertificate solve different problems. Canva wins on design flexibility.
-              MailMyCertificate wins on bulk automation and privacy.
+              MailMyCertificate wins on batch generation and privacy.
             </p>
             <div className="overflow-x-auto rounded-xl border border-border/60">
               <table className="w-full text-sm text-left border-collapse">
