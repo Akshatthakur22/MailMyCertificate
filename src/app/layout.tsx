@@ -37,8 +37,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: absoluteUrl('/'),
-    title: "MailMyCertificate | Free Bulk Certificate Automation",
-    description: "Generate and send professional certificates in bulk. Local-first, private, and lightning fast. Created by Akshat Thakur.",
+    title: "MailMyCertificate | Free Certificate Generator",
+    description: "Generate a certificate for every event participant and send it from your own Gmail account. Runs in your browser. Created by Akshat Thakur.",
     siteName: "MailMyCertificate",
     images: [{
       url: "/og-image-v2.png",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "MailMyCertificate | Bulk Certificate Generator",
-    description: "Generate personalized certificates in bulk directly in your browser. Privacy-first, open-source. By Akshat Thakur.",
+    description: "Generate personalized certificates for your event participants in your browser. Privacy-first, open-source. By Akshat Thakur.",
     images: ["/og-image-v2.png"],
     creator: "@akshatt66612958",
   },

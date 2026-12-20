@@ -30,11 +30,11 @@ export function formatPageDate(dateString: string): string {
 }
 
 export const PAGE_DATES = {
-  '/': { published: '2024-01-01', modified: '2026-12-07' },
+  '/': { published: '2024-01-01', modified: '2026-12-20' },
   '/guide': { published: '2024-06-01', modified: '2026-12-07' },
   '/google-sheets-certificate-generator': { published: '2024-08-01', modified: '2026-12-07' },
   '/google-forms-to-certificates': { published: '2024-08-01', modified: '2026-12-07' },
-  '/send-certificates-gmail-bulk': { published: '2024-08-15', modified: '2026-07-27' },
+  '/send-certificates-with-gmail': { published: '2024-08-15', modified: '2026-12-20' },
   '/hackathon-certificate-generator': { published: '2024-08-15', modified: '2026-12-07' },
   '/canva-certificate-alternative': { published: '2024-09-01', modified: '2026-12-07' },
   '/vs/certifier': { published: '2024-09-15', modified: '2026-12-07' },
@@ -46,10 +46,10 @@ export const PAGE_DATES = {
   '/free-certificate-templates': { published: '2026-07-31', modified: '2026-07-31' },
   '/blog': { published: '2026-07-31', modified: '2026-12-07' },
   '/blog/how-to-make-certificates-for-events': { published: '2026-07-31', modified: '2026-12-07' },
-  '/blog/how-to-send-certificates-to-participants': { published: '2026-07-31', modified: '2026-12-07' },
+  '/blog/how-to-send-certificates-to-participants': { published: '2026-07-31', modified: '2026-12-20' },
   '/blog/best-free-certificate-generators': { published: '2026-07-31', modified: '2026-12-07' },
   '/about': { published: '2024-01-01', modified: '2026-12-07' },
   '/contact': { published: '2024-01-01', modified: '2026-07-27' },
-  '/privacy-policy': { published: '2024-01-01', modified: '2026-12-07' },
-  '/terms-of-service': { published: '2024-01-01', modified: '2026-07-27' },
+  '/privacy-policy': { published: '2024-01-01', modified: '2026-12-20' },
+  '/terms-of-service': { published: '2024-01-01', modified: '2026-12-20' },
 } as const;

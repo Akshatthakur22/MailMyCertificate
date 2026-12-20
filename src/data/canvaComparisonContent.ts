@@ -38,7 +38,7 @@ export const CANVA_COMPARISON_FEATURES = [
     canva: 'No — manual edit per certificate',
   },
   {
-    feature: 'Bulk email delivery',
+    feature: 'Emails each participant their certificate',
     mailMyCertificate: 'Yes — via your own Gmail (OAuth)',
     canva: 'No — manual email per recipient',
   },
@@ -97,7 +97,7 @@ export const CANVA_HOW_TO_STEPS = [
     text: 'Drag the name and any other fields onto the certificate canvas exactly where you want them to appear.',
   },
   {
-    name: 'Generate and send in bulk',
+    name: 'Generate and send to participants',
     text: 'Click Generate to create all personalized PDFs locally in your browser, then send via Gmail or download as a ZIP.',
   },
 ] as const;

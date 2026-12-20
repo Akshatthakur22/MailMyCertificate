@@ -50,6 +50,6 @@ export const WORKSHOP_HOW_TO_STEPS = [
   },
   {
     name: 'Generate and send',
-    text: 'Click Generate to create personalized PDFs for every attendee locally. Send via Gmail in bulk or download all as a ZIP file.',
+    text: 'Click Generate to create personalized PDFs for every attendee locally. Send each attendee theirs via Gmail or download all as a ZIP file.',
   },
 ] as const;

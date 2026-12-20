@@ -8,6 +8,7 @@ import { FloatingStarWidget } from '@/components/github/FloatingStarWidget';
 import { SampleProjectLauncher } from '@/components/product/SampleProjectLauncher';
 import { GITHUB_REPO_URL } from '@/config/github';
 import { HOME_PAGE_FAQS } from '@/data/homeFaqs';
+import { SERVICE_STATEMENT } from '@/data/serviceStatement';
 import { getRelatedPages } from '@/data/relatedPages';
 import { ArrowRight, Github, Check, Star, Lock, FileSpreadsheet, FileText, Mail, ShieldCheck } from 'lucide-react';
 import {
@@ -183,6 +184,29 @@ export default function LandingPage() {
                 ))}
               </div>
             </RevealSection>
+          </div>
+        </section>
+
+        {/* HOW EMAIL IS USED: statement given to Google for OAuth verification */}
+        <section className="py-16 md:py-20 border-t border-landing-rule" aria-labelledby="home-email-use-heading">
+          <div className="container-width max-w-4xl">
+            <h2 id="home-email-use-heading" className="text-2xl md:text-3xl font-semibold leading-tight text-landing-ink mb-5">
+              Only certificates, only to your participants
+            </h2>
+            <div className="space-y-4 text-base md:text-lg leading-relaxed text-landing-secondary">
+              <p>
+                You upload your own participant list, and each person gets their certificate from your Gmail account.
+                Lists are never shared with other users. Every email has an unsubscribe link, and anyone who
+                unsubscribes is skipped the next time you send.
+              </p>
+              <p className="text-landing-ink">{SERVICE_STATEMENT}</p>
+              <p>
+                Read the{' '}
+                <Link href="/privacy-policy" className="text-landing-ink font-medium underline">Privacy Policy</Link>
+                {' '}and{' '}
+                <Link href="/terms-of-service" className="text-landing-ink font-medium underline">Terms of Service</Link>.
+              </p>
+            </div>
           </div>
         </section>
 

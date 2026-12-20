@@ -130,7 +130,7 @@ export async function inferWorkflowStage(sessionId: string): Promise<WorkflowSta
   if (queueItems.some((item) => ['sending', 'pending', 'retry', 'interrupted'].includes(item.status))) {
     return 'SENDING';
   }
-  if (record?.emailStatus === 'complete' || (queueItems.length > 0 && queueItems.every((i) => i.status === 'sent'))) {
+  if (record?.emailStatus === 'complete' || (queueItems.length > 0 && queueItems.every((i) => i.status === 'sent' || i.status === 'skipped'))) {
     return 'COMPLETED';
   }
   if (record?.zipDownloadedAt) return 'DOWNLOAD';
@@ -161,7 +161,7 @@ export async function buildSessionSummary(sessionId: string): Promise<SessionSum
   if (emailStatus === 'none') {
     const queue = await db.queueItems.where({ sessionId }).toArray();
     if (queue.length > 0) {
-      const allSent = queue.every((item) => item.status === 'sent');
+      const allSent = queue.every((item) => item.status === 'sent' || item.status === 'skipped');
       const anySent = queue.some((item) => item.status === 'sent');
       emailStatus = allSent ? 'complete' : anySent ? 'partial' : 'none';
     }

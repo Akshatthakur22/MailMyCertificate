@@ -2,6 +2,8 @@ export interface EmailRequest {
   recipient: string;
   subject: string;
   body: string;
+  eventName: string;
+  organizerName: string;
 }
 
 export interface EmailWithAttachmentRequest extends EmailRequest {
@@ -10,6 +12,8 @@ export interface EmailWithAttachmentRequest extends EmailRequest {
 
 export interface EmailResponse {
   success: boolean;
+  /** True when the recipient unsubscribed from this organizer, so nothing was sent */
+  skipped?: boolean;
   message_id?: string;
   recipient?: string;
   error?: string;
@@ -117,36 +121,6 @@ export const emailService = {
     }
   },
 
-  // Email sending endpoint
-  async sendEmail(emailRequest: EmailRequest): Promise<EmailResponse> {
-    try {
-      const response = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': getCsrfToken(),
-          ...getAnalyticsHeaders(),
-        },
-        credentials: 'include',
-        body: JSON.stringify(emailRequest),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Email sending failed');
-      }
-
-      return data;
-    } catch (error) {
-      throw new Error(
-        error instanceof Error
-          ? error.message
-          : 'Email sending failed'
-      );
-    }
-  },
-
   // Email sending with attachment
   async sendEmailWithAttachment(emailRequest: EmailWithAttachmentRequest): Promise<EmailResponse> {
     try {
@@ -156,6 +130,8 @@ export const emailService = {
       formData.append('recipient', emailRequest.recipient);
       formData.append('subject', emailRequest.subject);
       formData.append('body', emailRequest.body);
+      formData.append('event_name', emailRequest.eventName);
+      formData.append('organizer_name', emailRequest.organizerName);
       
       // Add certificate as attachment
       const uint8Array = new Uint8Array(emailRequest.certificate);
@@ -187,35 +163,5 @@ export const emailService = {
           : 'Email sending failed'
       );
     }
-  },
-
-  // Batch email sending
-  async sendBatchEmails(
-    emailRequests: EmailRequest[]
-  ): Promise<EmailResponse[]> {
-    const results: EmailResponse[] = [];
-
-    // Sequential sending to reduce Gmail rate-limit risk
-    for (const request of emailRequests) {
-      try {
-        const result = await this.sendEmail(request);
-
-        results.push(result);
-
-        // Small delay between sends
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      } catch (error) {
-        results.push({
-          success: false,
-          error:
-            error instanceof Error
-              ? error.message
-              : 'Unknown error',
-          recipient: request.recipient,
-        });
-      }
-    }
-
-    return results;
   },
 };

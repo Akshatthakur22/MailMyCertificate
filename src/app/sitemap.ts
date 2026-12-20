@@ -39,8 +39,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.87,
     },
     {
-      url: `${baseUrl}/send-certificates-gmail-bulk`,
-      lastModified: new Date(PAGE_DATES['/send-certificates-gmail-bulk'].modified),
+      url: `${baseUrl}/send-certificates-with-gmail`,
+      lastModified: new Date(PAGE_DATES['/send-certificates-with-gmail'].modified),
       changeFrequency: 'monthly',
       priority: 0.87,
     },

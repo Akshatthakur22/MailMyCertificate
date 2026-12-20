@@ -8,7 +8,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { emailService, updateCsrfToken } from '@/services/emailService';
 import { EmailQueue, type EmailQueueItem, type SendProgressUpdate } from '@/core/queue/emailQueue';
 import { ConnectGmailPanel } from '@/components/email/redesign/ConnectGmailPanel';
-import { GmailComposer } from '@/components/email/redesign/GmailComposer';
+import { GmailComposer, type EmailForm } from '@/components/email/redesign/GmailComposer';
 import { SendReadinessPanel } from '@/components/email/redesign/SendReadinessPanel';
 import { SendingTracker } from '@/components/email/redesign/SendingTracker';
 import { CompletionPanel } from '@/components/email/redesign/CompletionPanel';
@@ -43,11 +43,6 @@ interface AuthStatus {
   email: string | null;
 }
 
-interface EmailFormState {
-  subject: string;
-  body: string;
-}
-
 interface MessageState {
   type: 'success' | 'error';
   text: string;
@@ -71,9 +66,11 @@ export default function EmailView() {
   const [loading, setLoading] = useState(true);
   const [authenticating, setAuthenticating] = useState(false);
   const [sending, setSending] = useState(false);
-  const [emailForm, setEmailForm] = useState<EmailFormState>({
-    subject: 'Certificate of Completion for {{name}}',
-    body: 'Dear {{name}},\n\nCongratulations on completing your course! Your certificate is attached.\n\nBest regards,\nYour Team',
+  const [emailForm, setEmailForm] = useState<EmailForm>({
+    subject: 'Your certificate, {{name}}',
+    body: 'Dear {{name}},\n\nThank you for taking part! Your certificate is attached.\n\nBest regards,\nYour Team',
+    eventName: '',
+    organizerName: '',
   });
   const [emailColumnOverride, setEmailColumnOverride] = useState<string | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
@@ -85,6 +82,7 @@ export default function EmailView() {
   const [failedItems, setFailedItems] = useState<EmailQueueItem[]>([]);
   const [resumePromptVisible, setResumePromptVisible] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [consentConfirmed, setConsentConfirmed] = useState(false);
   const [keepSession, setKeepSession] = useState(false);
 
   useEffect(() => {
@@ -109,7 +107,7 @@ export default function EmailView() {
       setSending(update.queueState.isProcessing);
       setSendingState({
         sending: update.queueState.isProcessing,
-        processed: update.queueState.stats.sent + update.queueState.stats.failed,
+        processed: update.queueState.stats.sent + update.queueState.stats.skipped + update.queueState.stats.failed,
         total: update.queueState.stats.total,
         current: currentItem?.recipient || '',
       });
@@ -120,6 +118,7 @@ export default function EmailView() {
         setResumePromptVisible(false);
 
         const sent = items.filter((item) => item.status === 'sent').length;
+        const skipped = update.queueState.stats.skipped;
         const failedCount = failed.length;
         trackEvent(
           {
@@ -137,7 +136,7 @@ export default function EmailView() {
           emailStatus: failedCount === 0 ? 'complete' : 'partial',
         });
         void touchActivity(sessionId);
-        setMessage({ type: 'success', text: `Processing complete. ${sent} sent, ${failedCount} failed.` });
+        setMessage({ type: 'success', text: `Processing complete. ${sent} sent, ${skipped} skipped (unsubscribed), ${failedCount} failed.` });
       }
     });
 
@@ -149,7 +148,7 @@ export default function EmailView() {
     queueRef.current = queue;
 
     const restoreQueue = async () => {
-      const restored = await queue.loadCampaign(sessionId, { markInterrupted: true });
+      const restored = await queue.loadBatch(sessionId, { markInterrupted: true });
       const items = restored.items;
       if (items.length === 0) return;
 
@@ -165,7 +164,7 @@ export default function EmailView() {
           text:
             interruptedCount > 0
               ? `${interruptedCount} email ${interruptedCount === 1 ? 'was' : 'were'} interrupted while waiting for Gmail confirmation. Review before resuming to avoid duplicate sends.`
-              : 'Previous email campaign detected. Resume or discard it before starting another send.',
+              : 'Unfinished batch found. Resume or discard it before starting another send.',
         });
       }
     };
@@ -255,7 +254,7 @@ export default function EmailView() {
   const downloadDeliveryReport = () => {
     const rows = ['recipient,status,updated_at,error'];
     for (const item of sendItems) {
-      rows.push([JSON.stringify(item.recipient), JSON.stringify(item.status), JSON.stringify(new Date(item.updatedAt).toLocaleString()), JSON.stringify(item.error || '')].join(','));
+      rows.push([JSON.stringify(item.recipient), JSON.stringify(item.status), JSON.stringify(new Date(item.updatedAt).toLocaleString()), JSON.stringify(item.status === 'skipped' ? 'Recipient unsubscribed' : item.error || '')].join(','));
     }
     downloadTextFile(`delivery_report_${sessionId}.csv`, rows.join('\n'));
   };
@@ -317,12 +316,14 @@ export default function EmailView() {
   const currentPreviewEmail = emailColumn ? resolveRecipientEmail(currentPreviewData, emailColumn) : '';
   const currentSendingRecipient = sendingState.current || sendItems.find((item) => item.status === 'pending' || item.status === 'retry')?.recipient || '';
   const sentCount = sendItems.filter((item) => item.status === 'sent').length;
+  const skippedItems = sendItems.filter((item) => item.status === 'skipped');
+  const skippedCount = skippedItems.length;
   const failedCount = failedItems.length;
   const interruptedCount = sendItems.filter((item) => item.status === 'interrupted').length;
   const totalCount = sendItems.length || csvRows.length;
-  const remainingCount = Math.max(0, totalCount - sentCount - failedCount - interruptedCount);
+  const remainingCount = Math.max(0, totalCount - sentCount - skippedCount - failedCount - interruptedCount);
   const isSending = sendingState.sending;
-  const isComplete = !isSending && totalCount > 0 && sendItems.length > 0 && sendItems.every((item) => item.status === 'sent' || item.status === 'failed');
+  const isComplete = !isSending && totalCount > 0 && sendItems.length > 0 && sendItems.every((item) => ['sent', 'skipped', 'failed'].includes(item.status));
   const totalElapsed = deliveryStartedAt && deliveryCompletedAt ? formatDuration(deliveryCompletedAt - deliveryStartedAt) : '—';
   const estimatedRemaining = isSending ? formatDuration(Math.max(1, remainingCount) * 1200) : 'Ready';
   const previewSubject = buildTemplateText(emailForm.subject, currentPreviewData);
@@ -331,7 +332,8 @@ export default function EmailView() {
 
   const validRecipients = recipientValidation.valid;
   const estimatedMinutes = Math.max(1, Math.ceil((validRecipients * 1.2) / 60));
-  const canSend = Boolean(emailColumn) && validRecipients > 0 && !resumePromptVisible;
+  const hasEventDetails = Boolean(emailForm.eventName.trim() && emailForm.organizerName.trim());
+  const canSend = Boolean(emailColumn) && validRecipients > 0 && !resumePromptVisible && hasEventDetails;
 
   const checkAuthStatus = async () => {
     try {
@@ -417,6 +419,8 @@ export default function EmailView() {
       displayName: string;
       subject: string;
       body: string;
+      eventName: string;
+      organizerName: string;
       maxAttempts: number;
     }> = [];
     for (const row of csvRows) {
@@ -430,16 +434,19 @@ export default function EmailView() {
         displayName: getDisplayName(data, nameColumn),
         subject: buildTemplateText(emailForm.subject, data),
         body: buildTemplateText(emailForm.body, data),
+        eventName: emailForm.eventName.trim(),
+        organizerName: emailForm.organizerName.trim(),
         maxAttempts: 3,
       });
     }
 
-    const queueState = await queueRef.current.createCampaign(sessionId, items);
+    const queueState = await queueRef.current.createBatch(sessionId, items);
     setSendItems(queueState.items);
     setFailedItems([]);
     setDeliveryCompletedAt(null);
     setResumePromptVisible(false);
     setMessage(null);
+    setConsentConfirmed(false);
     setConfirming(true);
   };
 
@@ -469,12 +476,12 @@ export default function EmailView() {
     setMessage(null);
     setSending(true);
     setDeliveryStartedAt(deliveryStartedAt ?? Date.now());
-    setSendingState({ sending: true, processed: sentCount, total: totalCount, current: failedItems[0]?.recipient || '' });
+    setSendingState({ sending: true, processed: sentCount + skippedCount, total: totalCount, current: failedItems[0]?.recipient || '' });
     await updateSession(sessionId, { workflowStage: 'SENDING' });
     await queueRef.current.retryItems(['failed']);
   };
 
-  const resumeCampaign = async () => {
+  const resumeBatch = async () => {
     if (!queueRef.current) return;
     setResumePromptVisible(false);
     setMessage(null);
@@ -485,7 +492,7 @@ export default function EmailView() {
     await queueRef.current.retryItems(['interrupted']);
   };
 
-  const discardCampaign = async () => {
+  const discardBatch = async () => {
     if (!queueRef.current) return;
     queueRef.current.stopProcessing();
     await queueRef.current.clearQueue();
@@ -498,7 +505,7 @@ export default function EmailView() {
     setDeliveryCompletedAt(null);
     await updateSession(sessionId, { workflowStage: 'EMAIL_SETUP', emailStatus: 'none' });
     await touchActivity(sessionId);
-    setMessage({ type: 'success', text: 'The saved email campaign was discarded.' });
+    setMessage({ type: 'success', text: 'The saved email batch was discarded.' });
   };
 
   const handleStartNewBatch = async () => {
@@ -554,7 +561,7 @@ export default function EmailView() {
                 {phase === 'sending'
                   ? 'Delivery is running — keep this tab open.'
                   : phase === 'complete'
-                    ? `${sentCount} ${sentCount === 1 ? 'certificate' : 'certificates'} delivered.${failedCount > 0 ? ` ${failedCount} need follow-up.` : ''}`
+                    ? `${sentCount} ${sentCount === 1 ? 'certificate' : 'certificates'} delivered.${failedCount > 0 ? ` ${failedCount} could not be sent.` : ''}`
                     : 'Write your message, review the recipients, and send personalized certificates through Gmail.'}
               </p>
             </div>
@@ -603,19 +610,19 @@ export default function EmailView() {
           <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-amber-950">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="text-sm font-semibold">Previous email campaign detected.</p>
+                <p className="text-sm font-semibold">Unfinished certificate batch found.</p>
                 <p className="mt-1 text-sm leading-6 text-amber-900">
-                  {sentCount} sent, {failedCount} failed, {interruptedCount} interrupted,{' '}
-                  {Math.max(0, totalCount - sentCount - failedCount - interruptedCount)} remaining.
+                  {sentCount} sent, {skippedCount} skipped, {failedCount} failed, {interruptedCount} interrupted,{' '}
+                  {Math.max(0, totalCount - sentCount - skippedCount - failedCount - interruptedCount)} remaining.
                   Interrupted emails may already have reached Gmail, so resuming can resend those recipients.
                 </p>
               </div>
               <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-                <Button variant="primary" size="sm" onClick={resumeCampaign}>
+                <Button variant="primary" size="sm" onClick={resumeBatch}>
                   Resume sending
                 </Button>
-                <Button variant="outline" size="sm" onClick={discardCampaign}>
-                  Discard campaign
+                <Button variant="outline" size="sm" onClick={discardBatch}>
+                  Discard batch
                 </Button>
               </div>
             </div>
@@ -704,7 +711,7 @@ export default function EmailView() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[#202124]">
-                      {canSend ? 'Ready for your review' : 'Finish setting up delivery'}
+                      {canSend ? 'Ready for your review' : !hasEventDetails ? 'Add the event and organizer name' : 'Finish setting up delivery'}
                     </p>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#5f6368]">
                       <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {validRecipients} {validRecipients === 1 ? 'recipient' : 'recipients'}</span>
@@ -780,6 +787,18 @@ export default function EmailView() {
                       <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1a73e8]" />
                       Your connected Gmail account sends these messages. Keep this tab open until sending finishes.
                     </p>
+                    <label className="flex items-start gap-2.5 text-sm leading-6 text-[#202124]">
+                      <input
+                        type="checkbox"
+                        checked={consentConfirmed}
+                        onChange={(event) => setConsentConfirmed(event.target.checked)}
+                        className="mt-1.5 h-4 w-4 shrink-0"
+                      />
+                      These people took part in my event and agreed to receive their certificate by email.
+                    </label>
+                    <p className="text-xs leading-5 text-[#5f6368]">
+                      Every email includes an unsubscribe link. Anyone who has unsubscribed from your emails is skipped.
+                    </p>
                   </div>
                   <div className="flex justify-end gap-2 border-t border-[#e8eaed] px-6 py-4">
                     <Button variant="outline" size="sm" onClick={() => setConfirming(false)} className="rounded-full px-5">
@@ -789,6 +808,7 @@ export default function EmailView() {
                       variant="primary"
                       size="sm"
                       onClick={confirmAndStartSend}
+                      disabled={!consentConfirmed}
                       className="inline-flex items-center gap-2 rounded-full bg-[#1a73e8] px-5 text-white hover:bg-[#1765cc]"
                     >
                       <Send className="h-4 w-4" /> Send now
@@ -805,6 +825,7 @@ export default function EmailView() {
             <RefreshGuardBanner active />
             <SendingTracker
               sent={sentCount}
+              skipped={skippedCount}
               failed={failedCount}
               remaining={remainingCount}
               total={totalCount}
@@ -820,6 +841,7 @@ export default function EmailView() {
           <div className="space-y-5">
             <CompletionPanel
               sent={sentCount}
+              skippedItems={skippedItems}
               failed={failedCount}
               total={totalCount}
               totalTime={totalElapsed}

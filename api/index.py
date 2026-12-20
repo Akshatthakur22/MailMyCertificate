@@ -7,6 +7,7 @@ import secrets
 import csv
 import io
 import re
+import html
 import hmac
 import hashlib
 import urllib.request
@@ -55,6 +56,7 @@ def _load_local_module(name: str):
 
 # ─── Site config ───────────────────────────────────────────────────────────────
 _site_config = _load_local_module("site_config")
+suppression = _load_local_module("suppression")
 get_app_url = _site_config.get_app_url
 get_allowed_origins = _site_config.get_allowed_origins
 get_oauth_redirect_uri = _site_config.get_oauth_redirect_uri
@@ -227,7 +229,6 @@ def get_flow():
         scopes=[
             'https://www.googleapis.com/auth/gmail.send',
             'openid',
-            'https://www.googleapis.com/auth/userinfo.profile',
             'https://www.googleapis.com/auth/userinfo.email'
         ],
         autogenerate_code_verifier=False
@@ -661,7 +662,6 @@ def auth_login():
         flow = get_flow()
         authorization_url, state = flow.authorization_url(
             access_type='offline',
-            include_granted_scopes='true',
             prompt='consent'
         )
 
@@ -816,6 +816,99 @@ def auth_logout():
 # EMAIL SENDING — server records email_send_started / completed / failed
 # ═══════════════════════════════════════════════════════════════════════════════
 
+def _single_line(value):
+    """Collapse whitespace so user text can never add message headers."""
+    return ' '.join((value or '').split())[:300]
+
+
+def build_certificate_message(recipient, subject, body, event_name, organizer_name,
+                              unsubscribe_url, pdf_bytes):
+    """Certificate email with the unsubscribe footer and RFC 8058 headers."""
+    reason = (f'You received this certificate because you participated in {event_name} '
+              f'organized by {organizer_name}.')
+    question = "Don't want emails from this organizer?"
+
+    msg = MIMEMultipart()
+    msg['From'] = 'me'
+    msg['To'] = recipient
+    msg['Subject'] = subject
+    msg['List-Unsubscribe'] = f'<{unsubscribe_url}>'
+    msg['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
+
+    text = MIMEMultipart('alternative')
+    text.attach(MIMEText(
+        f'{body}\n\n-- \n{reason} {question} Unsubscribe: {unsubscribe_url}\n', 'plain', 'utf-8'))
+    text.attach(MIMEText(
+        f'<div style="white-space:pre-wrap">{html.escape(body)}</div>'
+        f'<p style="margin-top:32px;padding-top:12px;border-top:1px solid #ddd;font-size:12px;color:#555">'
+        f'{html.escape(reason)} {html.escape(question)} '
+        f'<a href="{html.escape(unsubscribe_url)}">Unsubscribe</a>.</p>', 'html', 'utf-8'))
+    msg.attach(text)
+
+    part = MIMEBase('application', 'pdf')
+    part.set_payload(pdf_bytes)
+    encoders.encode_base64(part)
+    part.add_header('Content-Disposition', 'attachment', filename='certificate.pdf')
+    msg.attach(part)
+    return msg
+
+
+def _unsubscribe_page(title, message, status=200, token=None):
+    form = ''
+    if token:
+        form = (f'<form method="post" action="/unsubscribe?token={html.escape(token)}">'
+                '<button type="submit">Unsubscribe</button></form>')
+    page = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>{title} | MailMyCertificate</title>
+<style>body{{font:16px/1.6 system-ui,sans-serif;color:#1a1a1a;background:#faf9f6;margin:0}}
+main{{max-width:30rem;margin:15vh auto;padding:0 1.5rem}}h1{{font-size:1.6rem;line-height:1.25}}
+button{{font:inherit;font-weight:600;color:#fff;background:#2d6a4f;border:0;border-radius:8px;padding:.7rem 1.4rem;cursor:pointer}}
+footer{{margin-top:3rem;font-size:.85rem}}a{{color:#2d6a4f}}</style></head>
+<body><main><h1>{title}</h1><p>{message}</p>{form}
+<footer>MailMyCertificate · <a href="/privacy-policy">Privacy policy</a></footer></main></body></html>"""
+    return page, status, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+        'X-Robots-Tag': 'noindex',
+    }
+
+
+@app.route('/api/unsubscribe', methods=['GET', 'POST'])
+@app.route('/unsubscribe', methods=['GET', 'POST'])
+def unsubscribe():
+    """
+    GET shows a confirmation page and changes nothing, because mail scanners
+    open links. POST unsubscribes (RFC 8058 one-click and the page's button).
+    The signed token is the authorization, so no session or CSRF token is used.
+    """
+    token = request.args.get('token', '')
+    try:
+        verified = suppression.verify_token(token)
+        if not verified:
+            return _unsubscribe_page(
+                'This link is not valid',
+                'Open the Unsubscribe link from your certificate email again. '
+                'Some apps cut long links short.', 400)
+        if request.method == 'GET':
+            return _unsubscribe_page(
+                'Unsubscribe from this organizer?',
+                'You will no longer receive emails this organizer sends with MailMyCertificate.',
+                token=token)
+        suppression.suppress(*verified)
+    except suppression.SuppressionUnavailable as e:
+        print(f"Unsubscribe failed: {e}")
+        return _unsubscribe_page(
+            'We could not save your request',
+            'You are not unsubscribed yet. Please try again in a few minutes.', 503)
+    return _unsubscribe_page(
+        'You are unsubscribed',
+        'This organizer can no longer email you with MailMyCertificate. '
+        'You can close this page.')
+
+
 @app.route('/api/send-email', methods=['POST'])
 @app.route('/send-email', methods=['POST'])
 def send_email():
@@ -831,41 +924,27 @@ def send_email():
     if not credentials_data:
         return jsonify({"error": "Not authenticated"}), 401
 
-    # Parse request body
-    is_multipart = bool(request.content_type and 'multipart/form-data' in request.content_type)
-    if is_multipart:
-        recipient = request.form.get('recipient')
-        subject = request.form.get('subject')
-        body = request.form.get('body')
-        attachment = request.files.get('attachment')
-        if not all([recipient, subject, body]):
-            return jsonify({"error": "Missing required fields: recipient, subject, body"}), 400
+    # Every message must carry a certificate, so only multipart uploads are accepted.
+    recipient = request.form.get('recipient')
+    subject = _single_line(request.form.get('subject'))
+    body = request.form.get('body')
+    event_name = _single_line(request.form.get('event_name'))
+    organizer_name = _single_line(request.form.get('organizer_name'))
+    attachment = request.files.get('attachment')
 
-    else:
-        try:
-            data = request.get_json(force=True)
-        except Exception:
-            return jsonify({"error": "Invalid JSON data"}), 400
-        if not data:
-            return jsonify({"error": "No data provided"}), 400
-        recipient = data.get('recipient')
-        subject = data.get('subject')
-        body = data.get('body')
-        attachment = None
-        if not all([recipient, subject, body]):
-            return jsonify({"error": "Missing required fields: recipient, subject, body"}), 400
-
-    if is_multipart and not attachment:
+    if not attachment:
         return jsonify({"error": "Certificate PDF attachment is required."}), 400
 
-    attachment_content = None
-    if attachment:
-        attachment_content = attachment.read()
-        if not attachment_content:
-            return jsonify({"error": "Certificate PDF attachment is empty."}), 400
-        if b'%PDF-' not in attachment_content[:1024]:
-            return jsonify({"error": "Attachment is not a valid PDF certificate."}), 400
-        attachment.stream.seek(0)
+    attachment_content = attachment.read()
+    if not attachment_content:
+        return jsonify({"error": "Certificate PDF attachment is empty."}), 400
+    if b'%PDF-' not in attachment_content[:1024]:
+        return jsonify({"error": "Attachment is not a valid PDF certificate."}), 400
+
+    if not all([recipient, subject, body]):
+        return jsonify({"error": "Missing required fields: recipient, subject, body"}), 400
+    if not event_name or not organizer_name:
+        return jsonify({"error": "Event name and organizer name are required."}), 400
 
     recipient = normalize_recipient_email(recipient)
     if not is_valid_recipient_email(recipient):
@@ -880,7 +959,25 @@ def send_email():
 
     # Determine the sender's hashed user_id
     user_email = session.get('email')
-    user_id = hashlib.sha256(user_email.encode()).hexdigest()[:16] if user_email else None
+    if not user_email:
+        return jsonify({"error": "Authentication expired. Reconnect Gmail."}), 401
+    user_id = hashlib.sha256(user_email.encode()).hexdigest()[:16]
+
+    # Never send to someone who unsubscribed from this organizer. If the list
+    # cannot be read, refuse to send rather than guess.
+    try:
+        organizer = suppression.organizer_id(user_email)
+        if suppression.is_suppressed(organizer, recipient):
+            return jsonify({
+                "success": False,
+                "skipped": True,
+                "reason": "unsubscribed",
+                "recipient": recipient,
+            })
+        token = suppression.make_token(organizer, recipient)
+    except suppression.SuppressionUnavailable as e:
+        print(f"Suppression list unavailable: {e}")
+        return jsonify({"error": "Could not check the unsubscribe list, so nothing was sent. Try again shortly."}), 503
 
     # Record the attempt
     record_event(
@@ -901,22 +998,11 @@ def send_email():
     try:
         gmail_service = build('gmail', 'v1', credentials=credentials)
 
-        if attachment:
-            attachment_filename = attachment.filename or 'certificate.pdf'
-            msg = MIMEMultipart()
-            msg['From'] = 'me'
-            msg['To'] = recipient
-            msg['Subject'] = subject
-            msg.attach(MIMEText(body, 'plain'))
-            part = MIMEBase('application', 'pdf')
-            part.set_payload(attachment_content)
-            encoders.encode_base64(part)
-            part.add_header('Content-Disposition', f'attachment; filename= {attachment_filename}')
-            msg.attach(part)
-            raw_message = base64.urlsafe_b64encode(msg.as_bytes()).decode('utf-8')
-        else:
-            message = f"From: me\r\nTo: {recipient}\r\nSubject: {subject}\r\n\r\n{body}"
-            raw_message = base64.urlsafe_b64encode(message.encode('utf-8')).decode('utf-8')
+        msg = build_certificate_message(
+            recipient, subject, body, event_name, organizer_name,
+            f'{get_app_url()}/unsubscribe?token={token}', attachment_content,
+        )
+        raw_message = base64.urlsafe_b64encode(msg.as_bytes()).decode('utf-8')
 
         result = gmail_service.users().messages().send(
             userId='me',

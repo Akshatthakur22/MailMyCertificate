@@ -101,7 +101,7 @@ export function buildEntityGraphJsonLd() {
         name: 'MailMyCertificate',
         alternateName: 'Mail My Certificate',
         description:
-          'Free, privacy-first bulk certificate generator. Create and email personalized certificates in your browser.',
+          'Free, privacy-first bulk certificate generator. Create personalized certificates in your browser.',
         publisher: { '@id': `${appUrl}/#organization` },
         creator: { '@id': `${appUrl}/#creator` },
         potentialAction: {
@@ -136,7 +136,7 @@ export function buildEntityGraphJsonLd() {
         featureList: [
           'Client-side PDF certificate generation (templates and participant rows are not uploaded to render)',
           'CSV import in the browser and public Google Sheets import',
-          'Gmail OAuth bulk delivery integration',
+          'Certificate delivery through the organizer\'s own Gmail account',
           'IndexedDB session recovery and persistence',
           'Local-first storage: participant lists saved in the browser (IndexedDB)',
           'Participant lists are not stored on the server (only names on optional verification records)',

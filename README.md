@@ -86,6 +86,15 @@ npm run dev
 
 Open <http://localhost:3000/tool>. Use `test.csv` and `Test_Template.png` from the repo root as sample data.
 
+| Page | Purpose |
+|------|---------|
+| `/` | Landing page |
+| `/guide` | How-to, FAQs, OAuth walkthrough |
+| `/about` | Project story |
+| `/contact` | Contact |
+| `/settings` | Local data management (view / delete sessions) |
+| `/privacy-policy`, `/terms-of-service` | Legal pages |
+
 Only the **Gmail sending** and **Google Sheets import** features need the Python API. See [Full setup](#full-setup-with-gmail-sending) below.
 
 ---
@@ -243,6 +252,8 @@ need `DATABASE_URL` in production; local development falls back to SQLite.
 | `APP_URL` | `https://your-domain.com` |
 | `NEXT_PUBLIC_APP_URL` | `https://your-domain.com` |
 | `FLASK_SECRET_KEY` | long random string |
+| `UNSUBSCRIBE_SECRET` | `openssl rand -hex 32`; required to send, and never change it once set |
+| `DATABASE_URL` | PostgreSQL URL; required to send, because it stores the unsubscribe list |
 | `GOOGLE_CREDENTIALS_JSON` | full OAuth client JSON (single line) |
 
 3. `vercel.json` already routes Next.js at `/` and Flask at `/api` via `experimentalServices`.

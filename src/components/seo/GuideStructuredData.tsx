@@ -14,7 +14,7 @@ export function GuideStructuredData() {
       <JsonLd data={buildFaqPageJsonLd(GUIDE_FAQS)} />
       <JsonLd
         data={buildHowToJsonLd(
-          'How to generate and send bulk certificates with MailMyCertificate',
+          'How to generate certificates and send them to participants with MailMyCertificate',
           'Upload a template, import participants, generate PDFs in your browser, and optionally send via Gmail.',
           GUIDE_HOW_TO_STEPS
         )}

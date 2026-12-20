@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { SEO_KEYWORDS } from '@/lib/seo-keywords';
+import { SERVICE_STATEMENT } from '@/data/serviceStatement';
 import { PAGE_DATES } from '@/data/pageDates';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SpeakableSchema } from '@/components/seo/SpeakableSchema';
@@ -266,15 +267,14 @@ export default function PrivacyPolicy() {
                                         rosters on MailMyCertificate servers.
                                     </li>
                                     <li>
-                                        We do not retain participant email addresses or participant rows in any permanent database. The only participant data we store is what you choose to publish through optional certificate verification (see Section 6).
+                                        We do not retain participant email addresses or participant rows in any permanent database. The only participant data we store is what you choose to publish through optional certificate verification (see Section 6), and a hash of the address of anyone who unsubscribes (see Section 5.2).
                                     </li>
                                     <li>
                                         We do not permanently store generated certificate PDFs.
                                     </li>
                                     <li>
                                         We do not use Workspace API data (Gmail, Google Sheets)
-                                        for secondary purposes like analytics, marketing, or
-                                        machine learning.
+                                        for advertising or machine learning.
                                     </li>
                                     <li>
                                         We do not access your Google Sheets or Gmail after
@@ -286,7 +286,7 @@ export default function PrivacyPolicy() {
                             {/* Section 2 */}
                             <Section title="2. Information We Collect">
                                 <p>
-                                    MailMyCertificate does not sell participant information, and does not collect it except where you turn on optional certificate verification (see Section 6).
+                                    MailMyCertificate does not sell participant information, and does not collect it except where you turn on optional certificate verification (see Section 6) or a recipient unsubscribes (see Section 5.2).
                                 </p>
 
                                 <p>
@@ -369,7 +369,7 @@ export default function PrivacyPolicy() {
                                     <li>
                                         <strong>No Inbox Access:</strong> This application requests
                                         the <code className="text-sm bg-muted px-1.5 py-0.5 rounded">gmail.send</code>{' '}
-                                        scope plus OpenID and profile/email scopes to identify the
+                                        scope plus the OpenID and email scopes to identify the
                                         connected account. It never reads, modifies, stores, or deletes
                                         existing emails in your Gmail inbox and cannot access Gmail
                                         history.
@@ -377,7 +377,8 @@ export default function PrivacyPolicy() {
                                     <li>
                                         <strong>After Send:</strong> Once the email is transmitted
                                         through Gmail, MailMyCertificate does not retain a copy of
-                                        the sent message, recipient address, or email content.
+                                        the sent message, recipient address, or email content. If the recipient
+                                        later unsubscribes, we keep only a hash of their address (see Section 5.2).
                                     </li>
                                 </ul>
 
@@ -414,20 +415,10 @@ export default function PrivacyPolicy() {
                                 </ul>
 
                                 <h3 className="font-semibold text-lg mt-6 mb-4 text-foreground">
-                                    Recipient Email Sources — No Leads Database or Lead Generation
+                                    What MailMyCertificate Is Not
                                 </h3>
 
-                                <p>
-                                    MailMyCertificate does NOT provide any of the following:
-                                </p>
-
-                                <ul className="space-y-3 pl-5 list-disc marker:text-accent text-foreground/80">
-                                    <li>A leads database or shared contact database</li>
-                                    <li>Lead generation or lead sourcing services</li>
-                                    <li>Email address suggestions or recipient recommendations</li>
-                                    <li>Email scraping or automated email discovery services</li>
-                                    <li>Recipient list sharing or distribution between users</li>
-                                </ul>
+                                <p>{SERVICE_STATEMENT}</p>
 
                                 <p className="mt-4">
                                     <strong>Recipients enter the system entirely from you:</strong>
@@ -446,23 +437,8 @@ export default function PrivacyPolicy() {
                                     <strong>Data isolation:</strong> All recipient data is scoped to your session and cannot be accessed by other MailMyCertificate users.
                                 </p>
 
-                                <h3 className="font-semibold text-lg mt-6 mb-4 text-foreground">
-                                    No Email Warming, Automated Sending, or Reputation Services
-                                </h3>
-
-                                <p>
-                                    MailMyCertificate does NOT provide:
-                                </p>
-
-                                <ul className="space-y-3 pl-5 list-disc marker:text-accent text-foreground/80">
-                                    <li>Email warming, inbox warming, or sender reputation optimization services</li>
-                                    <li>Automated email sequences, background email jobs, or scheduled sending</li>
-                                    <li>Simulated email activity, artificial engagement metrics, or deliverability enhancement</li>
-                                    <li>Any mechanism for unsolicited commercial email or cold outreach</li>
-                                </ul>
-
                                 <p className="mt-4">
-                                    <strong>How email sending works:</strong> All emails are sent immediately and synchronously when you explicitly click "Send". You control each send operation — MailMyCertificate does not autonomously generate, schedule, or send emails. The queue system manages rate limiting and reliability (preventing Gmail API rate limits from being exceeded), not email warming or reputation building.
+                                    <strong>How email sending works:</strong> Emails go out only after you review the recipients, confirm that they took part in your event and agreed to receive their certificate, and click Send. Every email must have a PDF certificate attached. There is no scheduled or automatic sending.
                                 </p>
 
                                 <div className="mt-8 p-6 rounded-xl bg-red-100 dark:bg-red-900/50 border border-red-300 dark:border-red-700">
@@ -496,8 +472,8 @@ export default function PrivacyPolicy() {
                                         Google API Services User Data Policy — Limited Use Disclosure
                                     </h3>
                                     <p className="text-base leading-relaxed text-foreground/85">
-                                        MailMyCertificate&apos;s use and transfer to any other app of
-                                        information received from Google APIs will adhere to the{' '}
+                                        MailMyCertificate&apos;s use and transfer of information
+                                        received from Google APIs will adhere to the{' '}
                                         <a
                                             href="https://developers.google.com/terms/api-services-user-data-policy"
                                             target="_blank"
@@ -608,7 +584,7 @@ export default function PrivacyPolicy() {
                                     <li>
                                         <strong>Requested scopes:</strong> We request
                                         <code className="text-sm bg-muted px-1.5 py-0.5 rounded">gmail.send</code>
-                                        for sending, along with OpenID and profile/email scopes
+                                        for sending, along with the OpenID and email scopes
                                         to identify the connected account. We do not request Gmail
                                         inbox read access.
                                     </li>
@@ -637,7 +613,7 @@ export default function PrivacyPolicy() {
                             {/* Section 5.2 - Consent & Email Preferences */}
                             <Section title="5.2 Recipient Consent & Email Preferences">
                                 <p>
-                                    MailMyCertificate is designed for sending certificates to event participants who have implicitly consented to receive communications from the event organizer.
+                                    MailMyCertificate is designed for sending certificates to event participants who agreed to receive their certificate by email from the event organizer.
                                 </p>
 
                                 <h3 className="font-semibold text-lg mt-6 mb-3 text-foreground">
@@ -664,25 +640,21 @@ export default function PrivacyPolicy() {
                                 </ul>
 
                                 <h3 className="font-semibold text-lg mt-6 mb-3 text-foreground">
-                                    Unsubscribe & Preference Management
+                                    Unsubscribe & Suppression List
                                 </h3>
 
                                 <ul className="space-y-3 pl-5 list-disc marker:text-accent text-foreground/80">
                                     <li>
-                                        <strong>No built-in unsubscribe or preference system:</strong> MailMyCertificate
-                                        does not provide unsubscribe links, preference management, suppression lists,
-                                        or recipient opt-out functionality.
+                                        <strong>Every email can be unsubscribed from:</strong> Each certificate email has an unsubscribe link in the footer and a List-Unsubscribe header. No account is needed.
                                     </li>
                                     <li>
-                                        <strong>Recipient contact:</strong> Recipients who wish to manage their
-                                        communication preferences or opt out of future communications should contact
-                                        the event organizer directly.
+                                        <strong>What happens next:</strong> The recipient is added to that organizer&apos;s suppression list and is skipped in all of that organizer&apos;s future sends. The organizer sees that the recipient was skipped because they unsubscribed. Other organizers are not told.
                                     </li>
                                     <li>
-                                        <strong>Product design:</strong> MailMyCertificate is designed for
-                                        organizer-initiated certificate delivery rather than subscription-based
-                                        or recurring communications. Compliance with applicable email communication
-                                        laws and regulations is the organizer&apos;s responsibility.
+                                        <strong>What we store:</strong> An organizer ID derived from the organizer&apos;s account email, a salted, keyed hash of the recipient&apos;s email address, and the time of the request. We do not store the address itself.
+                                    </li>
+                                    <li>
+                                        <strong>How long we keep it:</strong> For as long as the service runs, so that the unsubscribe keeps working. To remove an entry and receive emails from that organizer again, contact us at the address in Section 6.
                                     </li>
                                 </ul>
                             </Section>
@@ -795,8 +767,8 @@ export default function PrivacyPolicy() {
                                     The client analytics event code does not intentionally send
                                     participant row data or certificate contents. The backend
                                     analytics database does store the connected Google account
-                                    email and a hashed account identifier with usage aggregates;
-                                    its cleanup/retention schedule is not defined in this codebase.
+                                    email and a hashed account identifier with usage aggregates.
+                                    We use these to see how the service is used.
                                 </p>
 
                                 <h3 className="font-semibold text-lg mt-6 mb-3 text-foreground">
@@ -804,10 +776,10 @@ export default function PrivacyPolicy() {
                                 </h3>
 
                                 <p>
-                                    Google Analytics retention depends on the property configuration,
-                                    which is not available in this repository. The custom backend
-                                    analytics database has no retention cleanup schedule in the
-                                    inspected code. Contact us to ask about analytics data deletion.
+                                    Google Analytics keeps its data according to our Google Analytics
+                                    settings. Our own analytics records, including the connected account
+                                    email, are not deleted automatically. We keep them until you ask us
+                                    to delete them using the contact details in Section 6.
                                 </p>
                             </Section>
 
@@ -885,6 +857,9 @@ export default function PrivacyPolicy() {
                                         ask us to delete them; there is no self-service deletion yet. Turn
                                         this on only if your recipients expect their name to be publicly
                                         verifiable.
+                                    </li>
+                                    <li>
+                                        <strong>Unsubscribe records:</strong> An organizer ID, a hash of the recipient&apos;s address and a timestamp, kept as described in Section 5.2.
                                     </li>
                                     <li>
                                         <strong>Analytics Events:</strong> Usage events and aggregates
@@ -1019,7 +994,7 @@ export default function PrivacyPolicy() {
 
                             {/* Last Updated */}
                             <div className="mt-10 text-sm text-secondary/60">
-                                Last updated: July 2026
+                                Last updated: December 2026
                             </div>
                         </div>
                     </div>

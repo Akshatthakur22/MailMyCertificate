@@ -13,7 +13,6 @@ Source: `api/index.py` → `get_flow()` function (line ~155)
 scopes=[
     'https://www.googleapis.com/auth/gmail.send',
     'openid',
-    'https://www.googleapis.com/auth/userinfo.profile',
     'https://www.googleapis.com/auth/userinfo.email'
 ]
 ```
@@ -30,7 +29,6 @@ Ensure these **exact** scopes are listed (no more, no less):
 |-----------|------|---------|-------------------|
 | `https://www.googleapis.com/auth/gmail.send` | Sensitive | Send email on behalf of user | Certificate delivery via Gmail |
 | `openid` | Non-sensitive | OpenID Connect authentication | User login/identity |
-| `https://www.googleapis.com/auth/userinfo.profile` | Non-sensitive | View basic profile info | Display user name |
 | `https://www.googleapis.com/auth/userinfo.email` | Non-sensitive | View email address | Display connected account |
 
 ### Scopes That Should NOT Be Present
@@ -55,7 +53,7 @@ If any of these appear in your Cloud Console, **remove them immediately** — th
 ### 1. Code ↔ Console Match
 
 - [ ] Open Google Cloud Console → APIs & Services → OAuth consent screen → Scopes
-- [ ] Confirm exactly 4 scopes are listed (gmail.send, openid, userinfo.profile, userinfo.email)
+- [ ] Confirm exactly 3 scopes are listed (gmail.send, openid, userinfo.email)
 - [ ] Confirm no restricted scopes appear (gmail.send is "sensitive," not "restricted")
 - [ ] Confirm no scopes are present that aren't in the `get_flow()` function
 
@@ -92,10 +90,10 @@ If any of these appear in your Cloud Console, **remove them immediately** — th
 When the Cloud Console verification form asks "Why do you need this scope?", use:
 
 **gmail.send:**
-> "MailMyCertificate sends personalized certificate PDF emails on behalf of the authenticated user when they click Send. We use gmail.send because the app only sends outbound messages and never reads, modifies, or manages the user's mailbox, drafts, or labels. OpenID/profile/email scopes identify the connected account; its email address is also stored with usage aggregates in our backend analytics database."
+> "MailMyCertificate sends personalized certificate PDF emails on behalf of the authenticated user when they click Send. We use gmail.send because the app only sends outbound messages and never reads, modifies, or manages the user's mailbox, drafts, or labels. OpenID/email scopes identify the connected account; its email address is also stored with usage aggregates in our backend analytics database."
 
-**openid / userinfo.profile / userinfo.email:**
-> "Used to identify the authenticated user and display their email address in the app interface, confirming which Gmail account will be used for sending. The email address is also stored with usage aggregates in the backend analytics session database; retention depends on the configured database and its operational policy."
+**openid / userinfo.email:**
+> "Used to identify the authenticated user and display their email address in the app interface, confirming which Gmail account will be used for sending. The email address is also stored with usage aggregates in the backend analytics session database; it is kept until the user asks for deletion."
 
 ---
 
@@ -113,7 +111,7 @@ If a reviewer suggests a narrower scope:
 
 | Classification | What it means | Your scopes |
 |---------------|---------------|-------------|
-| Non-sensitive | Auto-approved, no verification needed | openid, userinfo.profile, userinfo.email |
+| Non-sensitive | Auto-approved, no verification needed | openid, userinfo.email |
 | Sensitive | Requires verification (this submission) | gmail.send |
 | Restricted | Requires verification + security assessment | _(none — you don't use any)_ |
 

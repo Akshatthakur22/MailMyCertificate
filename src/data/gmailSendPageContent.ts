@@ -1,4 +1,4 @@
-export const GMAIL_BULK_PAGE_FAQS = [
+export const GMAIL_SEND_PAGE_FAQS = [
   {
     question: 'How many certificates can I send via Gmail at once?',
     answer:
@@ -24,9 +24,14 @@ export const GMAIL_BULK_PAGE_FAQS = [
     answer:
       'Certificates are attached as PDF files to each email. Recipients see a personalized message with their certificate as a downloadable attachment.',
   },
+  {
+    question: 'Can recipients unsubscribe?',
+    answer:
+      'Yes. Every certificate email has an unsubscribe link and a List-Unsubscribe header. People who unsubscribe are skipped the next time that organizer sends, and the organizer sees how many were skipped.',
+  },
 ] as const;
 
-export const GMAIL_BULK_HOW_TO_STEPS = [
+export const GMAIL_SEND_HOW_TO_STEPS = [
   {
     name: 'Generate certificates locally',
     text: 'Upload your template, import participant data, place fields, and generate all PDFs in your browser.',
@@ -44,7 +49,7 @@ export const GMAIL_BULK_HOW_TO_STEPS = [
     text: 'Write a subject line and body message. Use merge fields to personalize each email.',
   },
   {
-    name: 'Send in bulk',
-    text: 'Click Send All. Certificates are delivered from your own Gmail account with PDF attachments. Track progress in real time.',
+    name: 'Send to participants',
+    text: 'Confirm that the recipients took part in your event, then click Send. Certificates are delivered from your own Gmail account with PDF attachments. Track progress in real time.',
   },
 ] as const;
