@@ -8,11 +8,11 @@ import { Navbar } from '@/components/layout/Navbar';
 import { ProductFooter } from '@/components/product/ProductFooter';
 import { buttonVariants } from '@/components/ui/Button';
 import {
-  GMAIL_BULK_HOW_TO_STEPS,
-  GMAIL_BULK_PAGE_FAQS,
-} from '@/data/gmailBulkPageContent';
+  GMAIL_SEND_HOW_TO_STEPS,
+  GMAIL_SEND_PAGE_FAQS,
+} from '@/data/gmailSendPageContent';
 
-export default function SendCertificatesGmailBulkPage() {
+export default function SendCertificatesWithGmailPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background font-sans">
       <Navbar />
@@ -29,13 +29,13 @@ export default function SendCertificatesGmailBulkPage() {
             </nav>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-foreground mb-6">
-              Send Certificates by Gmail in Bulk
+              Send Certificates to Your Participants with Gmail
             </h1>
 
             <p className="text-lg md:text-xl text-secondary leading-relaxed mb-4">
               <strong>Answer:</strong> Generate personalized PDF certificates locally in your browser,
-              connect your Gmail account via OAuth, compose a message, and send hundreds of certificates
-              as email attachments — all without a third-party email service or uploading participant data.
+              connect your Gmail account via OAuth, write a message, and send each participant their certificate as an attachment. Every email
+              includes an unsubscribe link.
             </p>
 
             <p className="text-secondary leading-relaxed mb-8">
@@ -46,7 +46,7 @@ export default function SendCertificatesGmailBulkPage() {
             <div className="flex flex-col sm:flex-row gap-4">
               <TrackToolCta
                 href="/tool"
-                entryPoint="gmail_bulk_page_hero"
+                entryPoint="gmail_send_page_hero"
                 className={buttonVariants({ variant: 'primary', size: 'lg', className: 'shadow-sm' })}
               >
                 Open Certificate Tool
@@ -60,7 +60,7 @@ export default function SendCertificatesGmailBulkPage() {
               </Link>
             </div>
 
-            <LastUpdated path="/send-certificates-gmail-bulk" />
+            <LastUpdated path="/send-certificates-with-gmail" />
           </div>
         </section>
 
@@ -75,7 +75,7 @@ export default function SendCertificatesGmailBulkPage() {
               OAuth so emails come from your real Gmail address.
             </p>
             <ol className="space-y-6 list-none pl-0">
-              {GMAIL_BULK_HOW_TO_STEPS.map((step, index) => (
+              {GMAIL_SEND_HOW_TO_STEPS.map((step, index) => (
                 <li key={step.name} className="flex gap-4">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-sm font-bold text-accent border border-accent/20">
                     {index + 1}
@@ -111,7 +111,7 @@ export default function SendCertificatesGmailBulkPage() {
                 <Shield size={20} className="text-accent mt-0.5 flex-shrink-0" />
                 <p className="text-sm">
                   MailMyCertificate requests <code className="text-xs bg-muted px-1 py-0.5 rounded">gmail.send</code>
-                  to send messages, plus OpenID and profile/email scopes to identify the connected
+                  to send messages, plus the OpenID and email scopes to identify the connected
                   account. It does not request Gmail inbox read access.
                 </p>
               </div>
@@ -123,7 +123,7 @@ export default function SendCertificatesGmailBulkPage() {
         <section className="py-16 md:py-20 border-b border-border/50" aria-labelledby="gmail-comparison">
           <div className="container-width max-w-5xl">
             <h2 id="gmail-comparison" className="text-2xl md:text-3xl font-bold tracking-tight mb-4">
-              MailMyCertificate vs other bulk email approaches
+              MailMyCertificate vs other ways to send certificates
             </h2>
             <div className="overflow-x-auto rounded-xl border border-border/60">
               <table className="w-full text-sm text-left border-collapse">
@@ -227,8 +227,8 @@ export default function SendCertificatesGmailBulkPage() {
 
         {/* FAQ */}
         <FAQSection
-          faqs={[...GMAIL_BULK_PAGE_FAQS]}
-          title="Gmail bulk certificate delivery FAQ"
+          faqs={[...GMAIL_SEND_PAGE_FAQS]}
+          title="Gmail certificate delivery FAQ"
           subtitle="Sending, limits, and privacy"
         />
 
@@ -240,7 +240,7 @@ export default function SendCertificatesGmailBulkPage() {
             </h2>
             <TrackToolCta
               href="/tool"
-              entryPoint="gmail_bulk_page_footer"
+              entryPoint="gmail_send_page_footer"
               className={buttonVariants({ variant: 'primary', size: 'lg', className: 'shadow-sm' })}
             >
               Open certificate tool
@@ -248,7 +248,7 @@ export default function SendCertificatesGmailBulkPage() {
             </TrackToolCta>
           </div>
         </section>
-        <RelatedPages pageKey="gmailBulk" />
+        <RelatedPages pageKey="gmailSend" />
 
       </main>
 

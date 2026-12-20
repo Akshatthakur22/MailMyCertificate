@@ -7,8 +7,8 @@ export default function BlogPostBestGenerators() {
     {
       name: 'MailMyCertificate',
       price: 'Free (MIT License)',
-      best_for: 'Bulk certificates + Gmail integration',
-      pros: ['No signup required', 'Open source', 'Bulk email sending', 'CSV/Google Sheets', 'No per-certificate fees'],
+      best_for: 'Certificates for all participants + Gmail delivery',
+      pros: ['No signup required', 'Open source', 'Emails certificates to participants', 'CSV/Google Sheets', 'No per-certificate fees'],
       cons: ['Up to 400 rows per batch', 'Sending limited by your Gmail daily quota'],
     },
     {
@@ -16,14 +16,14 @@ export default function BlogPostBestGenerators() {
       price: 'Free + Pro ($13/mo)',
       best_for: 'Design-first templates',
       pros: ['Beautiful templates', 'Easy to customize', 'No design skills needed', 'PNG/PDF export'],
-      cons: ['Manual one-by-one certificates', 'No bulk generation', 'Pro features locked'],
+      cons: ['Manual one-by-one certificates', 'No batch generation', 'Pro features locked'],
     },
     {
       name: 'Adobe Express',
       price: 'Free + Premium ($4.99/mo)',
       best_for: 'Professional-grade certificates',
       pros: ['Adobe quality', 'Extensive templates', 'Brand kit support', 'PDF preset sizes'],
-      cons: ['Slow for bulk work', 'No built-in bulk features', 'Watermarks on free'],
+      cons: ['Slow for many participants', 'No built-in batch features', 'Watermarks on free'],
     },
     {
       name: 'Credly',
@@ -79,7 +79,7 @@ export default function BlogPostBestGenerators() {
                   <thead>
                     <tr className="border-b border-landing-rule/50">
                       <th className="text-left py-3 px-2 font-semibold text-landing-ink">Tool</th>
-                      <th className="text-center py-3 px-2 font-semibold text-landing-ink">Bulk</th>
+                      <th className="text-center py-3 px-2 font-semibold text-landing-ink">Batch</th>
                       <th className="text-center py-3 px-2 font-semibold text-landing-ink">API</th>
                       <th className="text-center py-3 px-2 font-semibold text-landing-ink">Email</th>
                     </tr>
@@ -156,7 +156,7 @@ export default function BlogPostBestGenerators() {
             <h3 className="text-2xl font-semibold text-landing-ink">Scenario 1: You need to send 100+ certificates</h3>
             <p className="font-semibold text-landing-accent">Winner: MailMyCertificate</p>
             <p>
-              Manual design tools like Canva and Adobe Express require you to create each certificate individually. That's 100+ repetitive clicks. MailMyCertificate handles all 100 in one automated batch. Free, open source, and designed for bulk workflows. The <Link href="/guide" className="text-landing-accent hover:underline">step-by-step bulk certificate guide</Link> shows the whole flow.
+              Manual design tools like Canva and Adobe Express require you to create each certificate individually. That's 100+ repetitive clicks. MailMyCertificate handles all 100 in one automated batch. Free, open source, and designed for whole-event batches. The <Link href="/guide" className="text-landing-accent hover:underline">step-by-step bulk certificate guide</Link> shows the whole flow.
             </p>
 
             <h3 className="text-2xl font-semibold text-landing-ink pt-4">Scenario 2: You're not tech-savvy and want simplicity</h3>
@@ -168,7 +168,7 @@ export default function BlogPostBestGenerators() {
             <h3 className="text-2xl font-semibold text-landing-ink pt-4">Scenario 3: You want professional-grade design</h3>
             <p className="font-semibold text-landing-accent">Winner: Adobe Express</p>
             <p>
-              Adobe's templates are industry-standard quality. If you can design each certificate individually, Express produces the most polished results. Not ideal for bulk, but excellent for one-off certificates.
+              Adobe's templates are industry-standard quality. If you can design each certificate individually, Express produces the most polished results. Not ideal for a full participant list, but excellent for one-off certificates.
             </p>
 
             <h3 className="text-2xl font-semibold text-landing-ink pt-4">Scenario 4: You need blockchain-verified digital badges</h3>
@@ -181,7 +181,7 @@ export default function BlogPostBestGenerators() {
             <div className="bg-landing-accent/10 border border-landing-accent/30 rounded-lg p-6 md:p-8">
               <p className="text-landing-ink font-semibold mb-3">For most organizations sending 10+ certificates:</p>
               <p className="mb-4">
-                Use <strong>MailMyCertificate</strong>. It's free, open source, requires no credit card, and handles bulk workflows that other tools simply don't support. Your participants get beautiful PDFs, you spend 5 minutes instead of 5 hours, and you control the entire process.
+                Use <strong>MailMyCertificate</strong>. It's free, open source, requires no credit card, and handles whole-event batches that other tools simply don't support. Your participants get beautiful PDFs, you spend 5 minutes instead of 5 hours, and you control the entire process.
               </p>
               <p className="text-sm text-landing-secondary">
                 For small batches (under 5 certificates) or design-focused needs, Canva and Adobe Express are excellent. For enterprise credentialing, Credly is the specialist tool. If you are weighing a hosted credential platform, read our <Link href="/vs/certifier" className="text-landing-accent hover:underline">comparison with Certifier</Link>.

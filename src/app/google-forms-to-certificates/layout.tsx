@@ -14,7 +14,7 @@ const PATH = '/google-forms-to-certificates';
 export const metadata: Metadata = createPageMetadata({
   title: 'Google Forms to Certificates — Automated Workflow',
   description:
-    'Turn Google Form responses into personalized certificates. Link Forms to Sheets, generate PDFs locally in your browser, then bulk send them via Gmail. Free.',
+    'Turn Google Form responses into personalized certificates. Link Forms to Sheets, generate PDFs locally in your browser, then send each participant theirs via Gmail. Free.',
   path: PATH,
   keywords: [...SEO_KEYWORDS.googleForms],
   datePublished: PAGE_DATES['/google-forms-to-certificates'].published,

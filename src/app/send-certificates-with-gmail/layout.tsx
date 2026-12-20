@@ -5,32 +5,32 @@ import { SEO_KEYWORDS } from '@/lib/seo-keywords';
 import { UseCaseStructuredData } from '@/components/seo/UseCaseStructuredData';
 import { SpeakableSchema } from '@/components/seo/SpeakableSchema';
 import {
-  GMAIL_BULK_HOW_TO_STEPS,
-  GMAIL_BULK_PAGE_FAQS,
-} from '@/data/gmailBulkPageContent';
+  GMAIL_SEND_HOW_TO_STEPS,
+  GMAIL_SEND_PAGE_FAQS,
+} from '@/data/gmailSendPageContent';
 
-const PATH = '/send-certificates-gmail-bulk';
+const PATH = '/send-certificates-with-gmail';
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Send Certificates by Gmail in Bulk — Free',
+  title: 'Send Certificates to Participants with Gmail',
   description:
-    'Send personalized certificate PDFs via Gmail in bulk. Connect your own Google account and deliver hundreds of certificates with no third-party mail service.',
+    'Send each event participant their personalized certificate PDF from your own Gmail account. Free, with an unsubscribe link in every email.',
   path: PATH,
-  keywords: [...SEO_KEYWORDS.gmailBulk],
-  datePublished: PAGE_DATES['/send-certificates-gmail-bulk'].published,
-  dateModified: PAGE_DATES['/send-certificates-gmail-bulk'].modified,
+  keywords: [...SEO_KEYWORDS.gmailSend],
+  datePublished: PAGE_DATES['/send-certificates-with-gmail'].published,
+  dateModified: PAGE_DATES['/send-certificates-with-gmail'].modified,
 });
 
-export default function GmailBulkLayout({ children }: { children: React.ReactNode }) {
+export default function GmailSendLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <UseCaseStructuredData
         breadcrumbLabel="Send Certificates via Gmail"
         path={PATH}
-        faqs={GMAIL_BULK_PAGE_FAQS}
-        howToName="How to send certificates by Gmail in bulk"
+        faqs={GMAIL_SEND_PAGE_FAQS}
+        howToName="How to send certificates to participants with Gmail"
         howToDescription="Generate personalized PDF certificates locally and send them as attachments from your own Gmail account using OAuth."
-        howToSteps={GMAIL_BULK_HOW_TO_STEPS}
+        howToSteps={GMAIL_SEND_HOW_TO_STEPS}
       />
       <SpeakableSchema path={PATH} cssSelectors={['h1', 'h2', '[data-speakable]']} />
       {children}

@@ -26,7 +26,7 @@ export function RefreshGuardBanner({ active }: { active: boolean }) {
       <ShieldCheck className="h-5 w-5 shrink-0 text-accent" />
       <p className="leading-relaxed">
         <span className="font-medium text-foreground">Keep this tab open while sending.</span>{' '}
-        Progress is saved locally so an interrupted campaign can be reviewed before resuming.
+        Progress is saved locally so an interrupted batch can be reviewed before resuming.
       </p>
     </div>
   );

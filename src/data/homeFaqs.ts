@@ -18,13 +18,18 @@ export const HOME_PAGE_FAQS = [
       'Yes, entirely. It is MIT licensed with no paid tier, no trial, no per-certificate charge and no cap on how many you generate in total. Each batch takes up to 400 participants; for a longer list, run a second batch. There is nothing to sign up for, and no payment details are ever requested.',
   },
   {
+    question: 'Who can I send certificates to, and can they unsubscribe?',
+    answer:
+      'Only participants on the list you upload, who took part in your event and agreed to receive their certificate. Every email includes an unsubscribe link, and anyone who unsubscribes is skipped in your later sends. Your list is never shared with other users.',
+  },
+  {
     // 3.8 — Address AI/automation anxiety directly; names the unasked objection upfront
     question: 'Does this use AI on my data?',
     answer:
       'MailMyCertificate does not use AI to generate certificates. PDF rendering happens in your browser. Public Google Sheets imports are fetched through our backend, and Gmail delivery sends recipient details and PDF attachments through our backend to Google.',
   },
   {
-    question: 'How do I generate certificates in bulk?',
+    question: 'How do I generate certificates for all participants?',
     answer:
       'Export your certificate design as a PNG or JPG, then import your participant list as a CSV file or a public Google Sheets URL. Drag name and event fields onto the template, and generate every PDF in one batch.',
   },
@@ -47,7 +52,7 @@ export const HOME_PAGE_FAQS = [
   {
     question: 'Do I need a Google account to use it?',
     answer:
-      'Only if you want to email the certificates. Generating and downloading them as a ZIP file needs no account at all. Gmail delivery uses your Google account via OAuth, requesting gmail.send plus OpenID and profile/email scopes to identify the connected account.',
+      'Only if you want to email the certificates. Generating and downloading them as a ZIP file needs no account at all. Gmail delivery uses your Google account via OAuth, requesting gmail.send plus the OpenID and email scopes to identify the connected account.',
   },
   {
     question: 'What file format should my certificate template be?',

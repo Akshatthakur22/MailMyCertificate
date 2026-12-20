@@ -46,6 +46,8 @@ export interface QueueItem {
     displayName?: string;
     subject: string;
     body: string;
+    eventName?: string;
+    organizerName?: string;
     status: QueueItemStatus;
     attempts: number;
     maxAttempts: number;

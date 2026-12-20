@@ -5,7 +5,7 @@ import { SEO_KEYWORDS } from '@/lib/seo-keywords';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Certificate Blog — Tips, Guides & Tutorials',
-  description: 'Learn best practices for creating and sending certificates in bulk. Read guides on certificate templates, event management, and certificate automation.',
+  description: 'Learn best practices for creating certificates and sending them to event participants. Read guides on certificate templates, event management, and certificate automation.',
   path: '/blog',
   keywords: [
     'certificate generation',

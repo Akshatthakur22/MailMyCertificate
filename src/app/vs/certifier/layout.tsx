@@ -11,7 +11,7 @@ const PATH = '/vs/certifier';
 export const metadata: Metadata = createPageMetadata({
   title: 'MailMyCertificate vs Certifier — Honest Comparison',
   description:
-    'Compare MailMyCertificate and Certifier on pricing, privacy, verification and bulk delivery, including the cases where Certifier is the better choice.',
+    'Compare MailMyCertificate and Certifier on pricing, privacy, verification and certificate delivery, including the cases where Certifier is the better choice.',
   path: PATH,
   keywords: [...SEO_KEYWORDS.certifierComparison],
   datePublished: PAGE_DATES['/vs/certifier'].published,

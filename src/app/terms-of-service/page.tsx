@@ -42,7 +42,7 @@ export default function TermsOfService() {
           Terms of Service
         </h1>
         <p className="text-secondary mb-12">
-          Last updated: July 2026
+          Last updated: December 2026
         </p>
 
         <Section title="1. Acceptance of Terms">
@@ -73,7 +73,7 @@ export default function TermsOfService() {
           <ul className="list-disc pl-6 space-y-2">
             <li>The content of certificates you generate</li>
             <li>Having permission to use template designs you upload</li>
-            <li>Complying with applicable laws regarding bulk email sending</li>
+            <li>Emailing only people who took part in your event and agreed to receive their certificate by email</li>
             <li>Managing your Gmail OAuth connection and understanding its scope</li>
             <li>Ensuring participant data accuracy</li>
           </ul>
@@ -84,6 +84,12 @@ export default function TermsOfService() {
             When you connect Gmail, you authorize MailMyCertificate to send emails
             on your behalf using the <code>gmail.send</code> scope. We do not read,
             store, or access your inbox, contacts, or other Gmail data.
+          </p>
+          <p>
+            Use Gmail delivery only to send certificates to your own event participants.
+            Promotional email and unsolicited email are not allowed. Every message
+            includes an unsubscribe link, and people who unsubscribe from you are
+            skipped. Do not try to remove the link or get around an unsubscribe.
           </p>
           <p>
             You are responsible for complying with Gmail&apos;s terms of service and

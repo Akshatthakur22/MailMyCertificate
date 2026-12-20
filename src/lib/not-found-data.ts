@@ -27,7 +27,7 @@ export const quickLinks: QuickLink[] = [
   },
   {
     label: 'Guide',
-    description: 'Step-by-step docs for sending certificates in bulk.',
+    description: 'Step-by-step docs for sending certificates to participants.',
     href: '/guide',
     icon: BookOpen,
   },

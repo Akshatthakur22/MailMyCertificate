@@ -17,6 +17,15 @@ const CSP_HEADER = `
 `.replace(/\s{2,}/g, ' ').trim();
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: '/send-certificates-gmail-bulk',
+        destination: '/send-certificates-with-gmail',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     if (process.env.NODE_ENV !== 'development') {
       return [];

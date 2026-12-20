@@ -29,7 +29,7 @@ export default function WorkshopCertificateGeneratorPage() {
             </h1>
             <p className="text-lg md:text-xl text-secondary leading-relaxed mb-4">
               <strong>Answer:</strong> Use MailMyCertificate to generate personalized workshop
-              participation certificates in bulk — import attendees from CSV or Google Sheets, upload
+              participation certificates for every attendee — import attendees from CSV or Google Sheets, upload
               your certificate template, build PDFs locally in your browser, and send them via Gmail.
               Free, no account required, no per-certificate fees.
             </p>
@@ -86,7 +86,7 @@ export default function WorkshopCertificateGeneratorPage() {
             <div className="grid sm:grid-cols-2 gap-4 mb-8">
               {[
                 { title: 'Online workshops', desc: 'Zoom, Google Meet, or Teams — import your attendance sheet and email certificates directly.' },
-                { title: 'Offline training sessions', desc: 'Upload your sign-in sheet as CSV and generate participation certificates in bulk.' },
+                { title: 'Offline training sessions', desc: 'Upload your sign-in sheet as CSV and generate participation certificates for everyone who attended.' },
                 { title: 'Multi-day bootcamps', desc: 'Run separate batches per day or module using the same template with different data.' },
                 { title: 'College tech workshops', desc: 'Perfect for student clubs and CSE departments — free tool with no institutional purchase needed.' },
                 { title: 'NGO capacity-building', desc: 'Generate certificates locally; public Sheets imports and optional Gmail delivery use backend requests to Google.' },

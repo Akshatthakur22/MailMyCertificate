@@ -8,6 +8,13 @@ interface PreviewRow {
   data?: Record<string, unknown>;
 }
 
+export interface EmailForm {
+  subject: string;
+  body: string;
+  eventName: string;
+  organizerName: string;
+}
+
 interface GmailComposerProps {
   fromEmail: string | null;
   emailColumn: string | null;
@@ -17,8 +24,8 @@ interface GmailComposerProps {
   ambiguousColumns: string[];
   selectedColumn: string | null;
   onSelectColumn: (column: string) => void;
-  emailForm: { subject: string; body: string };
-  setEmailForm: React.Dispatch<React.SetStateAction<{ subject: string; body: string }>>;
+  emailForm: EmailForm;
+  setEmailForm: React.Dispatch<React.SetStateAction<EmailForm>>;
   templateTokens: string[];
   attachmentCount: number;
   // Preview
@@ -162,7 +169,7 @@ export function GmailComposer({
       </div>
 
       {mode === 'edit' ? (
-      <div className="space-y-3 px-4 py-3 sm:px-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+      <div className="space-y-3 px-4 py-3 sm:px-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto">
           {/* Subject */}
           <div className="shrink-0">
             <input
@@ -177,8 +184,29 @@ export function GmailComposer({
             <TokenRow tokens={templateTokens} onInsert={(t) => insertToken('subject', t)} />
           </div>
 
+          {/* Event details, required for the footer */}
+          <div className="grid shrink-0 gap-3 sm:grid-cols-2">
+            {([
+              ['eventName', 'Event name', 'e.g. HackFest 2026'],
+              ['organizerName', 'Organizer name', 'e.g. Code Club'],
+            ] as const).map(([field, label, placeholder]) => (
+              <label key={field} className="text-xs font-medium text-[#5f6368]">
+                {label} (required)
+                <input
+                  type="text"
+                  required
+                  maxLength={120}
+                  value={emailForm[field]}
+                  onChange={(e) => setEmailForm((prev) => ({ ...prev, [field]: e.target.value }))}
+                  placeholder={placeholder}
+                  className="mt-1 w-full rounded-lg border border-[#dadce0] bg-white px-3 py-2 text-sm font-normal text-[#202124] outline-none placeholder:text-[#5f6368] focus:border-[#1a73e8]"
+                />
+              </label>
+            ))}
+          </div>
+
           {/* Body */}
-          <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+          <div className="lg:flex lg:min-h-48 lg:flex-1 lg:shrink-0 lg:flex-col">
             <textarea
               ref={bodyRef}
               value={emailForm.body}
@@ -188,6 +216,8 @@ export function GmailComposer({
             />
             <TokenRow tokens={templateTokens} onInsert={(t) => insertToken('body', t)} />
           </div>
+
+          <UnsubscribeFooter form={emailForm} />
 
           {/* Attachment */}
           <div className="flex shrink-0 items-center gap-2 rounded-lg border border-[#dadce0] bg-[#f8f9fa] px-3 py-2 text-xs">
@@ -233,6 +263,7 @@ export function GmailComposer({
               <p className="whitespace-pre-wrap text-sm leading-6 text-foreground">
                 {previewBody || 'Your message will appear here.'}
               </p>
+              <UnsubscribeFooter form={emailForm} />
               <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-xs text-secondary">
                 <FileText className="h-4 w-4 text-accent" />
                 <span className="font-medium text-foreground">certificate.pdf</span>
@@ -243,6 +274,17 @@ export function GmailComposer({
         </div>
       )}
     </div>
+  );
+}
+
+/** Mirrors the footer the API adds to every message (build_certificate_message). */
+function UnsubscribeFooter({ form }: { form: EmailForm }) {
+  return (
+    <p className="mt-3 shrink-0 border-t border-[#dadce0] pt-2 text-xs leading-5 text-[#5f6368]">
+      You received this certificate because you participated in {form.eventName.trim() || '[event name]'} organized by{' '}
+      {form.organizerName.trim() || '[organizer name]'}. Don&apos;t want emails from this organizer?{' '}
+      <span className="underline">Unsubscribe</span>.
+    </p>
   );
 }
 

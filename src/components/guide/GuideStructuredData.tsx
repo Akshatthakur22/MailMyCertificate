@@ -25,7 +25,7 @@ export function GuideStructuredData() {
       '@id': `${appUrl}/guide#webpage`,
       name: 'How-to Guide - MailMyCertificate',
       description:
-        'Complete step-by-step guide for bulk certificate generation, Google Sheets integration, and Gmail delivery.',
+        'Complete step-by-step guide for batch certificate generation, Google Sheets integration, and Gmail delivery.',
       url: absoluteUrl('/guide'),
       isPartOf: {
         '@id': `${appUrl}/#website`,

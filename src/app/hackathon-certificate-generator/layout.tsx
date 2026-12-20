@@ -12,9 +12,9 @@ import {
 const PATH = '/hackathon-certificate-generator';
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Hackathon Certificate Generator — Free & Bulk',
+  title: 'Hackathon Certificate Generator — Free',
   description:
-    'Generate and send hackathon certificates in bulk. Import participants from CSV or Google Sheets, build PDFs locally, and deliver them via Gmail. Free.',
+    'Generate a certificate for every hackathon participant. Import participants from CSV or Google Sheets, build PDFs locally, and deliver them via Gmail. Free.',
   path: PATH,
   keywords: [...SEO_KEYWORDS.hackathon],
   datePublished: PAGE_DATES['/hackathon-certificate-generator'].published,
@@ -28,7 +28,7 @@ export default function HackathonLayout({ children }: { children: React.ReactNod
         breadcrumbLabel="Hackathon Certificate Generator"
         path={PATH}
         faqs={HACKATHON_PAGE_FAQS}
-        howToName="How to generate hackathon certificates in bulk"
+        howToName="How to generate hackathon certificates for all participants"
         howToDescription="Import participant data from your hackathon registration platform, upload a certificate template, and generate personalized PDFs locally in your browser."
         howToSteps={HACKATHON_HOW_TO_STEPS}
       />

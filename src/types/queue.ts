@@ -1,4 +1,4 @@
-export type QueueItemStatus = 'pending' | 'sending' | 'sent' | 'failed' | 'retry' | 'interrupted';
+export type QueueItemStatus = 'pending' | 'sending' | 'sent' | 'skipped' | 'failed' | 'retry' | 'interrupted';
 
 export interface EmailQueueItem {
   id: string;
@@ -9,6 +9,8 @@ export interface EmailQueueItem {
   displayName?: string;
   subject: string;
   body: string;
+  eventName: string;
+  organizerName: string;
   status: QueueItemStatus;
   attempts: number;
   maxAttempts: number;
@@ -27,6 +29,7 @@ export interface EmailQueueState {
   stats: {
     total: number;
     sent: number;
+    skipped: number;
     failed: number;
     pending: number;
     retry: number;

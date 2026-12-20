@@ -26,7 +26,6 @@ export const SEO_KEYWORDS = {
     'how to generate certificates in bulk',
     'google sheets certificate mail merge',
     'csv certificate generator tutorial',
-    'gmail bulk certificate send',
     'canva certificate automation',
     'workshop certificate generator guide',
     'bulk certificate generation tutorial',
@@ -83,16 +82,11 @@ export const SEO_KEYWORDS = {
     'google forms mail merge certificates',
     'automate google forms certificates',
   ],
-  gmailBulk: [
+  gmailSend: [
     'send certificates by email gmail',
-    'bulk certificate email gmail',
-    'gmail bulk certificate send',
     'personalized certificate email attachments',
     'mail merge certificates gmail',
-    'gmail mass email with attachments',
-    'send bulk pdfs gmail',
     'gmail certificate delivery',
-    'bulk email certificates',
   ],
   hackathon: [
     'hackathon certificate generator',
@@ -209,7 +203,7 @@ export const SEO_KEYWORDS = {
   blogSendCertificates: [
     'how to send certificates to participants',
     'certificate delivery best practices',
-    'bulk email certificates to participants',
+    'email certificates to participants',
     'how to distribute certificates',
     'send certificates after event',
     'gmail certificate delivery guide',

@@ -34,7 +34,7 @@ export function ProductFooter() {
               ['Webinar certificates', '/webinar-certificate-generator'],
               ['Google Sheets → PDF', '/google-sheets-certificate-generator'],
               ['Google Forms → Certs', '/google-forms-to-certificates'],
-              ['Send via Gmail bulk', '/send-certificates-gmail-bulk'],
+              ['Send with Gmail', '/send-certificates-with-gmail'],
             ]}
           />
 
@@ -83,7 +83,7 @@ export function ProductFooter() {
           <div className="flex items-start gap-3 text-xs text-secondary">
             <Shield size={16} className="text-accent mt-0.5 flex-shrink-0" />
             <p className="leading-relaxed">
-              Data from Google Workspace APIs is processed locally in your browser and{' '}
+              Google account access is used only to send the certificates you approve. Google user data is{' '}
               <Link href="/privacy-policy" className="text-accent hover:underline font-medium">
                 never used for AI training or sold to third parties.
               </Link>

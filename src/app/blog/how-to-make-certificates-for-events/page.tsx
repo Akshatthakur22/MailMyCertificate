@@ -91,7 +91,7 @@ export default function BlogPostEventCertificates() {
               The cleaner your data, the better your certificates will look. Double-check names for spelling and formatting.
             </p>
 
-            <h2 className="text-3xl font-semibold text-landing-ink pt-4">Step 3: Generate Certificates in Bulk</h2>
+            <h2 className="text-3xl font-semibold text-landing-ink pt-4">Step 3: Generate Certificates for All Participants</h2>
             <p>
               This is where MailMyCertificate shines. Upload your template and participant data:
             </p>
@@ -119,12 +119,12 @@ export default function BlogPostEventCertificates() {
 
             <h2 className="text-3xl font-semibold text-landing-ink pt-4">Step 4: Send Certificates to Your Participants</h2>
             <p>
-              Once generated, you can <Link href="/send-certificates-gmail-bulk" className="text-landing-accent hover:underline">send certificates in bulk through Gmail</Link>:
+              Once generated, you can <Link href="/send-certificates-with-gmail" className="text-landing-accent hover:underline">send certificates to your participants through Gmail</Link>:
             </p>
             <ul className="space-y-3 pl-6">
               <li><strong className="text-landing-ink">Connect your Gmail account:</strong> MailMyCertificate uses Google OAuth, so it never sees your password; access tokens are kept encrypted in your session cookie.</li>
               <li><strong className="text-landing-ink">Customize the email:</strong> Add a personal message thanking participants for attending.</li>
-              <li><strong className="text-landing-ink">Send in bulk:</strong> One click sends all certificates. Gmail handles delivery automatically.</li>
+              <li><strong className="text-landing-ink">Send to participants:</strong> Review the list, then send each person their certificate. Gmail handles delivery automatically.</li>
             </ul>
 
             <div className="bg-landing-section-alt/40 border border-landing-rule/30 rounded-lg p-6 md:p-8 my-8">

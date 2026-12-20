@@ -45,6 +45,6 @@ export const HACKATHON_HOW_TO_STEPS = [
   },
   {
     name: 'Distribute via Gmail or ZIP',
-    text: 'Send certificates from your Gmail account in bulk, or download a ZIP to share via Discord, Slack, or email manually.',
+    text: 'Send each participant their certificate from your Gmail account, or download a ZIP to share via Discord, Slack, or email manually.',
   },
 ] as const;

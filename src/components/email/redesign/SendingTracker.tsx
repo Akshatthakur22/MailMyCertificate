@@ -1,11 +1,12 @@
 'use client';
 
-import { CheckCircle2, XCircle, Clock3, Loader2, TimerReset } from 'lucide-react';
+import { CheckCircle2, MailX, XCircle, Clock3, Loader2, TimerReset } from 'lucide-react';
 import { LiveActivityFeed } from '@/components/email/delivery/LiveActivityFeed';
 import type { EmailQueueItem } from '@/core/queue/emailQueue';
 
 interface SendingTrackerProps {
   sent: number;
+  skipped: number;
   failed: number;
   remaining: number;
   total: number;
@@ -17,6 +18,7 @@ interface SendingTrackerProps {
 
 export function SendingTracker({
   sent,
+  skipped,
   failed,
   remaining,
   total,
@@ -25,7 +27,7 @@ export function SendingTracker({
   items,
   currentSendingIds,
 }: SendingTrackerProps) {
-  const percent = total > 0 ? Math.round(((sent + failed) / total) * 100) : 0;
+  const percent = total > 0 ? Math.round(((sent + skipped + failed) / total) * 100) : 0;
 
   return (
     <div className="space-y-5">
@@ -47,7 +49,7 @@ export function SendingTracker({
         <div className="mt-5">
           <div className="flex items-end justify-between">
             <span className="text-3xl font-semibold text-foreground">
-              {sent + failed}
+              {sent + skipped + failed}
               <span className="text-lg text-secondary"> / {total}</span>
             </span>
             <span className="text-sm font-medium text-secondary">{percent}% complete</span>
@@ -64,8 +66,9 @@ export function SendingTracker({
         </div>
 
         {/* Stat tiles */}
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <StatTile icon={CheckCircle2} tone="green" label="Sent" value={sent} />
+          <StatTile icon={MailX} tone="muted" label="Unsubscribed" value={skipped} />
           <StatTile icon={XCircle} tone="rose" label="Failed" value={failed} />
           <StatTile icon={Clock3} tone="muted" label="Remaining" value={remaining} />
           <StatTile icon={TimerReset} tone="accent" label="Est. left" value={estimatedRemaining} />

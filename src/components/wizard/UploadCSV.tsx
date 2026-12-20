@@ -385,7 +385,7 @@ export function UploadCSV() {
                                 <button
                                     onClick={() => setIsPhotoMatchOpen(true)}
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-border/80 bg-white hover:border-accent hover:bg-muted/30 transition-all shadow-2xs"
-                                    title="Auto-match bulk student photos to spreadsheet names"
+                                    title="Auto-match student photos to spreadsheet names"
                                 >
                                     <ImageIcon size={13} className="text-accent" />
                                     Auto-Match Photos

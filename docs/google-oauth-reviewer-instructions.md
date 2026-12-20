@@ -3,7 +3,7 @@
 **App Name:** MailMyCertificate  
 **Domain:** https://mailmycertificate.tech  
 **Developer:** Akshat Thakur  
-**Scopes Requested:** `gmail.send`, `openid`, `userinfo.profile`, `userinfo.email`
+**Scopes Requested:** `gmail.send`, `openid`, `userinfo.email`
 
 ---
 
@@ -15,7 +15,7 @@ MailMyCertificate is a free, open-source tool that lets event organizers:
 3. Generate personalized PDF certificates in the browser
 4. Send those certificates as email attachments via the user's own Gmail account
 
-The Gmail API (`gmail.send` scope) is used only to send outbound emails on behalf of the authenticated user. OpenID and profile/email scopes identify the connected account. The app never reads, modifies, or deletes existing emails.
+The Gmail API (`gmail.send` scope) is used only to send outbound emails on behalf of the authenticated user. OpenID and email scopes identify the connected account. The app never reads, modifies, or deletes existing emails.
 
 ---
 
@@ -44,7 +44,7 @@ You will see the email sending interface with a "Connect Gmail" button.
 
 1. Click the **"Connect Gmail"** button.
 2. A Google OAuth popup/redirect will appear showing the consent screen.
-3. The consent screen requests **"Send email on your behalf"** (`gmail.send`) and basic OpenID/profile/email information to identify the connected account.
+3. The consent screen requests **"Send email on your behalf"** (`gmail.send`) and basic OpenID/email information to identify the connected account.
 4. Click **"Allow"** to grant access.
 5. You will be redirected back to the email page with a success indicator showing your connected Gmail address.
 
@@ -79,8 +79,14 @@ Replace the email addresses with addresses you can verify receipt on.
 
 1. After generating certificates in the tool, you'll be directed to the email page.
 2. Review the pre-filled subject and body.
-3. Click **"Send All"** or send individual certificates.
+3. Enter the event name and organizer name, click **"Review & send"**, confirm that the recipients agreed to receive their certificate, then click **"Send now"**.
 4. Confirm the email arrives in the recipient's inbox with a PDF attachment named `certificate.pdf`.
+
+### Step 4b: Test Unsubscribe
+
+1. Open the received email and click **Unsubscribe** in the footer.
+2. Click **Unsubscribe** on the confirmation page.
+3. Send to the same address again from the same Gmail account. The recipient is skipped and the results show "Skipped 1 unsubscribed recipient".
 
 ### Step 5: Verify — What the App Does NOT Do
 
@@ -102,7 +108,10 @@ After completing the flow, confirm:
 | Question | Answer |
 |----------|--------|
 | Where are OAuth tokens stored? | Credential values are encrypted inside Flask's signed session cookie, held by the browser. The cookie is HttpOnly, Secure in production, and uses SameSite=Lax. It is not a server-side session store. |
-| Does the app access the user's inbox? | No. The Gmail permission is `gmail.send`; separate OpenID/profile/email scopes identify the connected account. There is no inbox read/modify/delete access. |
+| Does the app access the user's inbox? | No. The Gmail permission is `gmail.send`; separate OpenID/email scopes identify the connected account. There is no inbox read/modify/delete access. |
+| Does the app provide or source leads? | No. Recipients come only from the CSV or Google Sheet the organizer provides. |
+| Are recipient lists shared between users? | No. They are stored in the organizer's browser (IndexedDB). |
+| Can recipients unsubscribe? | Yes. Every email has a footer link plus `List-Unsubscribe` and `List-Unsubscribe-Post` headers. |
 | Does the app use any AI/ML with Gmail data? | No. No AI or ML processing is applied to any Google user data. |
 | Is the app open source? | Yes. https://github.com/akshatthakur22/MailMyCertficate |
 | Privacy Policy URL | https://mailmycertificate.tech/privacy-policy |
@@ -112,7 +121,7 @@ After completing the flow, confirm:
 
 ## Scope Justification (paste-ready for reviewer communication)
 
-> "MailMyCertificate uses `https://www.googleapis.com/auth/gmail.send` to send personalized certificate PDF emails on behalf of the user when they click Send. It also requests OpenID and profile/email scopes to identify the connected account and display its address. The app never reads, modifies, or manages the user's mailbox."
+> "MailMyCertificate uses `https://www.googleapis.com/auth/gmail.send` to send personalized certificate PDF emails on behalf of the user when they click Send. It also requests OpenID and email scopes to identify the connected account and display its address. The app never reads, modifies, or manages the user's mailbox."
 
 ---
 

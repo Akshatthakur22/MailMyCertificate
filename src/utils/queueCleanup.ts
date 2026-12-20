@@ -6,7 +6,7 @@ import { db } from '@/core/db/schema';
 
 export interface CleanupOptions {
   sessionId?: string;
-  keepActiveCampaign?: boolean;
+  keepActiveBatch?: boolean;
   forceCleanup?: boolean;
 }
 
@@ -14,7 +14,7 @@ export interface CleanupOptions {
  * Clean up stale queue items and orphaned data
  */
 export async function cleanupQueueData(options: CleanupOptions = {}) {
-  const { sessionId, keepActiveCampaign = true, forceCleanup = false } = options;
+  const { sessionId, keepActiveBatch = true, forceCleanup = false } = options;
   
   try {
     console.log('🧹 Starting queue cleanup...');
@@ -24,7 +24,7 @@ export async function cleanupQueueData(options: CleanupOptions = {}) {
     const threshold = Date.now() - ONE_DAY;
     let oldCompletedItemsCount = 0;
 
-    if (forceCleanup || !keepActiveCampaign) {
+    if (forceCleanup || !keepActiveBatch) {
       // Clean up all queue items for the session
       if (sessionId) {
         await db.queueItems.where({ sessionId }).delete();
@@ -43,7 +43,7 @@ export async function cleanupQueueData(options: CleanupOptions = {}) {
 
         for (const oldSessionId of oldSessionIds) {
           const sessionItems = await db.queueItems.where({ sessionId: oldSessionId }).toArray();
-          const completed = sessionItems.length > 0 && sessionItems.every(item => item.status === 'sent' || item.status === 'failed');
+          const completed = sessionItems.length > 0 && sessionItems.every(item => ['sent', 'skipped', 'failed'].includes(item.status));
           if (completed) {
             oldCompletedItemsCount += sessionItems.length;
             await db.queueItems.where({ sessionId: oldSessionId }).delete();
@@ -147,9 +147,9 @@ export async function hasActiveQueueItems(sessionId?: string) {
 }
 
 /**
- * Safe cleanup for new campaign start
+ * Safe cleanup for new batch start
  */
-export async function prepareForNewCampaign() {
+export async function prepareForNewBatch() {
   const { startNewBatch } = await import('@/core/session/sessionManager');
   await startNewBatch();
 }
