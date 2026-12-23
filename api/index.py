@@ -1024,6 +1024,7 @@ def send_email():
             session_id=analytics_session_id,
             visitor_id=analytics_visitor_id,
             user_id=user_id,
+            user_email=user_email,
             updates={'emails_attempted': 1},
         )
 

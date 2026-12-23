@@ -742,7 +742,7 @@ export function AdminDashboard() {
             </div>
             <p className="text-[11px] text-secondary mb-3">
               {peopleView === 'users'
-                ? 'People who clicked “Sign in with Google”. An email is only known after sign-in. Click a row for their full timeline.'
+                ? 'People who clicked “Sign in with Google”. Click a row for their full timeline. Rows showing “User …” were recorded before emails were saved: type their full email in the search to match them.'
                 : 'Every browser seen since source tracking started, signed in or not. Click a row for the timeline.'}
             </p>
 
@@ -766,7 +766,9 @@ export function AdminDashboard() {
                       {users.users.map(u => (
                         <tr key={u.user_id} onClick={() => setWho({ userId: u.user_id })}
                           className="border-b border-border/50 hover:bg-muted/40 cursor-pointer">
-                          <td className="py-2 pr-3 font-medium text-foreground">{u.user_email ?? `User ${u.user_id}`}</td>
+                          <td className="py-2 pr-3 font-medium text-foreground">
+                            {u.user_email ?? <span className="text-secondary font-normal">User {u.user_id} · email not recorded</span>}
+                          </td>
                           <td className="py-2 px-2"><SourceCell a={u} /></td>
                           <td className="py-2 px-2">{countryName(u.country)}</td>
                           <td className="py-2 px-2 text-right tabular-nums">{fmt(u.certificates)}</td>

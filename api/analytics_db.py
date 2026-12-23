@@ -1113,8 +1113,16 @@ def search_users(q: str = "", limit: int = 50, offset: int = 0) -> dict:
             ph = _placeholder(use_pg)
             where, params = "user_id IS NOT NULL", []
             if q:
-                where += f" AND (LOWER(COALESCE(user_email, '')) LIKE {ph} OR user_id = {ph})"
-                params += [_like(q), q.strip()]
+                # user_id is sha256(email)[:16], so a full email also finds users
+                # whose email was never stored on a session row.
+                full = q.strip()
+                ids = {full}
+                if "@" in full:
+                    ids |= {hashlib.sha256(v.encode()).hexdigest()[:16] for v in (full, full.lower())}
+                id_marks = ",".join([ph] * len(ids))
+                where += (f" AND (LOWER(COALESCE(user_email, '')) LIKE {ph}"
+                          f" OR user_id IN ({id_marks}))")
+                params += [_like(q), *sorted(ids)]
 
             cur.execute(f"SELECT COUNT(DISTINCT user_id) FROM sessions WHERE {where}", params)
             total = int(cur.fetchone()[0] or 0)
