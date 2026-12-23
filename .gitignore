@@ -67,11 +67,5 @@ tmp/
 .next-boost-cache
 .contentlayer
 
-# Private admin panel (not part of the public open-source repo)
-src/app/admin/
-src/views/admin/
-src/components/admin/
-public/admin/
-
 # Private growth/launch drafts (not for the public repo)
 /.growth/
