@@ -121,6 +121,23 @@ CREATE TABLE IF NOT EXISTS verification_certificates (
 
 CREATE INDEX IF NOT EXISTS idx_verification_status
     ON verification_certificates(status);
+
+CREATE TABLE IF NOT EXISTS visitors (
+    visitor_id    TEXT PRIMARY KEY,
+    first_seen    INTEGER NOT NULL,
+    first_date    TEXT NOT NULL,
+    last_seen     INTEGER NOT NULL,
+    source        TEXT,
+    referrer_host TEXT,
+    utm_source    TEXT,
+    utm_medium    TEXT,
+    utm_campaign  TEXT,
+    landing_path  TEXT,
+    country       TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_visitors_first_date ON visitors(first_date);
+CREATE INDEX IF NOT EXISTS idx_visitors_last_seen  ON visitors(last_seen);
 """
 
 _SCHEMA_POSTGRES = """
@@ -197,6 +214,23 @@ CREATE TABLE IF NOT EXISTS verification_certificates (
 
 CREATE INDEX IF NOT EXISTS idx_verification_status
     ON verification_certificates(status);
+
+CREATE TABLE IF NOT EXISTS visitors (
+    visitor_id    TEXT PRIMARY KEY,
+    first_seen    BIGINT NOT NULL,
+    first_date    TEXT NOT NULL,
+    last_seen     BIGINT NOT NULL,
+    source        TEXT,
+    referrer_host TEXT,
+    utm_source    TEXT,
+    utm_medium    TEXT,
+    utm_campaign  TEXT,
+    landing_path  TEXT,
+    country       TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_visitors_first_date ON visitors(first_date);
+CREATE INDEX IF NOT EXISTS idx_visitors_last_seen  ON visitors(last_seen);
 """
 
 # ─────────────────────────────────────────────
@@ -547,14 +581,25 @@ def record_event(
         logger.error("record_event failed (%s): %s", event_name, e)
         return False
 
-def record_unique_visitor(visitor_id: str, date: Optional[str] = None) -> bool:
+def record_unique_visitor(
+    visitor_id: str,
+    date: Optional[str] = None,
+    meta: Optional[dict] = None,
+    attribution: Optional[dict] = None,
+) -> bool:
     """
-    Increments unique_visitors in daily_stats only if this visitor_id
-    has not been seen today (idempotent).
+    Records a page_viewed event and increments unique_visitors in daily_stats
+    only if this visitor_id has not been seen today (idempotent).
+
+    attribution: first-touch traffic data (source, referrer_host, utm_*,
+    landing_path, country). It is written only the first time a visitor is
+    seen, so later visits never overwrite where they originally came from.
     """
     if not visitor_id:
         return False
     today = date or _today()
+    ts = _now_ts()
+    attribution = attribution or {}
     try:
         with get_db() as (conn, cur, use_pg):
             if conn is None:
@@ -570,9 +615,30 @@ def record_unique_visitor(visitor_id: str, date: Optional[str] = None) -> bool:
 
             # Insert the page_viewed event regardless
             cur.execute(
-                f"""INSERT INTO events (id, ts, date, event_name, visitor_id, source)
-                    VALUES ({ph},{ph},{ph},'page_viewed',{ph},'frontend')""",
-                (_new_id(), _now_ts(), today, visitor_id)
+                f"""INSERT INTO events (id, ts, date, event_name, visitor_id, source, meta)
+                    VALUES ({ph},{ph},{ph},'page_viewed',{ph},'frontend',{ph})""",
+                (_new_id(), ts, today, visitor_id, _safe_meta(meta))
+            )
+
+            # First-touch attribution: insert once, then only bump last_seen
+            conflict = "ON CONFLICT (visitor_id) DO NOTHING" if use_pg else ""
+            verb = "INSERT" if use_pg else "INSERT OR IGNORE"
+            cur.execute(
+                f"""{verb} INTO visitors
+                    (visitor_id, first_seen, first_date, last_seen, source,
+                     referrer_host, utm_source, utm_medium, utm_campaign,
+                     landing_path, country)
+                    VALUES ({ph},{ph},{ph},{ph},{ph},{ph},{ph},{ph},{ph},{ph},{ph})
+                    {conflict}""",
+                (visitor_id, ts, today, ts,
+                 attribution.get("source"), attribution.get("referrer_host"),
+                 attribution.get("utm_source"), attribution.get("utm_medium"),
+                 attribution.get("utm_campaign"), attribution.get("landing_path"),
+                 attribution.get("country"))
+            )
+            cur.execute(
+                f"UPDATE visitors SET last_seen={ph} WHERE visitor_id={ph}",
+                (ts, visitor_id)
             )
 
             if not already_seen:
@@ -681,19 +747,12 @@ def upsert_session(
 def _date_range_condition(use_pg: bool, range_type: str) -> tuple:
     """
     Returns (sql_condition_string, params_list) for WHERE clauses.
-    range_type: 'today' | '7d' | '30d' | 'all'
+    range_type: 'today' | '7d' | '30d' | '90d' | 'all'
     """
-    today = _today()
-    if range_type == "today":
-        ph = "%s" if use_pg else "?"
-        return f"date = {ph}", [today]
-    elif range_type in ("7d", "30d"):
-        days = 7 if range_type == "7d" else 30
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
-        ph = "%s" if use_pg else "?"
-        return f"date >= {ph}", [cutoff]
-    else:
+    cutoff = _cutoff(range_type)
+    if cutoff is None:
         return "1=1", []
+    return f"date >= {_placeholder(use_pg)}", [cutoff]
 
 
 def get_overview(range_type: str = "all") -> dict:
@@ -748,112 +807,524 @@ def get_overview(range_type: str = "all") -> dict:
         return empty
 
 
-def get_daily_trend(days: int = 30) -> list:
-    """Returns per-day stats for the trend chart."""
+# ─────────────────────────────────────────────
+# Traffic attribution (first touch)
+# ─────────────────────────────────────────────
+# Only coarse, non-identifying values are kept: the referring site's
+# hostname (never the full URL), whitelisted UTM tags, the landing path
+# without its query string, and a two-letter country code supplied by the
+# hosting platform. IP addresses are never stored.
+
+import re as _re
+
+_HOST_RE = _re.compile(r"^[a-z0-9.-]{1,100}$")
+_TAG_RE = _re.compile(r"[^a-z0-9 ._+-]")
+# Exact domains (and their subdomains) checked first, then brand names
+# appearing as a whole label of the hostname, e.g. google.co.in → Google.
+_SOURCE_DOMAINS = [
+    ("gemini.google.com", "Gemini"), ("chatgpt.com", "ChatGPT"),
+    ("chat.openai.com", "ChatGPT"), ("perplexity.ai", "Perplexity"),
+    ("claude.ai", "Claude"), ("copilot.microsoft.com", "Copilot"),
+    ("lnkd.in", "LinkedIn"), ("t.co", "X / Twitter"), ("x.com", "X / Twitter"),
+    ("t.me", "Telegram"), ("news.ycombinator.com", "Hacker News"),
+    ("dev.to", "DEV"), ("medium.com", "Medium"), ("fb.me", "Facebook"),
+]
+_SOURCE_LABELS = {
+    "google": "Google", "bing": "Bing", "duckduckgo": "DuckDuckGo",
+    "yahoo": "Yahoo", "yandex": "Yandex", "ecosia": "Ecosia",
+    "linkedin": "LinkedIn", "twitter": "X / Twitter", "x": "X / Twitter",
+    "facebook": "Facebook", "fb": "Facebook", "instagram": "Instagram",
+    "ig": "Instagram", "reddit": "Reddit", "youtube": "YouTube",
+    "github": "GitHub", "producthunt": "Product Hunt", "whatsapp": "WhatsApp",
+    "telegram": "Telegram", "chatgpt": "ChatGPT", "perplexity": "Perplexity",
+}
+
+
+def _clean_tag(value, max_len: int = 80) -> Optional[str]:
+    if not isinstance(value, str):
+        return None
+    v = _TAG_RE.sub("", value.strip().lower())[:max_len]
+    return v or None
+
+
+def _clean_host(value) -> Optional[str]:
+    if not isinstance(value, str):
+        return None
+    v = value.strip().lower()
+    if v.startswith("www."):
+        v = v[4:]
+    return v if _HOST_RE.match(v) else None
+
+
+def _clean_path(value) -> Optional[str]:
+    if not isinstance(value, str) or not value.startswith("/"):
+        return None
+    v = value.split("?", 1)[0].split("#", 1)[0][:120]
+    return v if _re.fullmatch(r"[A-Za-z0-9/_.\-\[\]]*", v) else None
+
+
+def _classify_source(host: Optional[str], utm_source: Optional[str]) -> str:
+    if utm_source:
+        return _SOURCE_LABELS.get(utm_source, utm_source)
+    if not host:
+        return "Direct"
+    for domain, name in _SOURCE_DOMAINS:
+        if host == domain or host.endswith("." + domain):
+            return name
+    for label in host.split(".")[:-1]:
+        if label in _SOURCE_LABELS and label not in ("x", "fb", "ig"):
+            return _SOURCE_LABELS[label]
+    return host
+
+
+def build_attribution(meta: dict, country_header: Optional[str], own_host: Optional[str]) -> dict:
+    """Turn the page-view meta sent by the browser into clean attribution fields."""
+    meta = meta if isinstance(meta, dict) else {}
+    host = _clean_host(meta.get("referrer_host"))
+    if host and own_host and (host == own_host or host.endswith("." + own_host)):
+        host = None  # internal navigation is not a traffic source
+    utm_source = _clean_tag(meta.get("utm_source"))
+    country = (country_header or "").strip().upper()
+    return {
+        "source": _classify_source(host, utm_source),
+        "referrer_host": host,
+        "utm_source": utm_source,
+        "utm_medium": _clean_tag(meta.get("utm_medium")),
+        "utm_campaign": _clean_tag(meta.get("utm_campaign")),
+        "landing_path": _clean_path(meta.get("path")),
+        "country": country if _re.fullmatch(r"[A-Z]{2}", country) else None,
+    }
+
+
+# ─────────────────────────────────────────────
+# People-based reporting (admin dashboard)
+# ─────────────────────────────────────────────
+# Every number below counts distinct visitor_ids (one per browser), not
+# events, so one person clicking 40 times still counts once.
+
+RANGE_DAYS = {"today": 1, "7d": 7, "30d": 30, "90d": 90}
+
+# Funnel steps: (key, label, SQL condition on an events row)
+_FUNNEL_STEPS = [
+    ("visited",   "Visited the site",         "1=1"),
+    ("tool",      "Opened the tool",          "event_name='tool_opened'"),
+    ("data",      "Imported participant data", "event_name='csv_uploaded'"),
+    ("generated", "Generated certificates",   "event_name='certificate_generated'"),
+    ("signed_in", "Signed in with Google",    "event_name='google_oauth_success'"),
+    ("sent",      "Sent certificate emails",  "event_name='email_send_completed' AND source='backend'"),
+]
+
+_BREAKDOWN_COLUMNS = {
+    "source": "source",
+    "campaign": "utm_campaign",
+    "landing": "landing_path",
+    "country": "country",
+}
+
+
+def _cutoff(range_type: str) -> Optional[str]:
+    """First date (inclusive) of a range, or None for all time."""
+    days = RANGE_DAYS.get(range_type)
+    if days is None:
+        return None
+    return (datetime.now(timezone.utc) - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+
+
+def _dicts(cur, rows, use_pg) -> list:
+    if use_pg:
+        keys = [d[0] for d in cur.description]
+        return [dict(zip(keys, r)) for r in rows]
+    return [dict(r) for r in rows]
+
+
+def _parse_meta(raw) -> dict:
+    if not raw:
+        return {}
     try:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+        value = json.loads(raw)
+        return value if isinstance(value, dict) else {}
+    except Exception:
+        return {}
+
+
+def _flags_subquery() -> str:
+    """One row per visitor with 0/1 flags for each funnel step reached."""
+    cols = ",\n".join(
+        f"MAX(CASE WHEN {cond} THEN 1 ELSE 0 END) AS {key}"
+        for key, _, cond in _FUNNEL_STEPS[1:]
+    )
+    return f"""SELECT visitor_id, {cols}, MAX(ts) AS last_ts
+               FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id"""
+
+
+def get_active_users() -> dict:
+    """Distinct visitors today / last 7 / last 30 days / all time, plus new ones."""
+    empty = {"db_available": False}
+    try:
         with get_db() as (conn, cur, use_pg):
             if conn is None:
-                return []
-            ph = "%s" if use_pg else "?"
-            cur.execute(
-                f"""SELECT date, unique_visitors, tool_opens, certs_generated,
-                    cert_count, email_attempts, email_success, email_failed,
-                    oauth_success
-                    FROM daily_stats WHERE date >= {ph}
-                    ORDER BY date ASC""",
-                (cutoff,)
-            )
-            rows = cur.fetchall()
-            if use_pg:
-                keys = [d[0] for d in cur.description]
-                return [dict(zip(keys, r)) for r in rows]
-            return [dict(r) for r in rows]
-    except Exception as e:
-        logger.error("get_daily_trend failed: %s", e)
-        return []
-
-
-def get_recent_events(limit: int = 50) -> list:
-    """Returns recent events for the activity feed."""
-    try:
-        with get_db() as (conn, cur, use_pg):
-            if conn is None:
-                return []
-            ph = "%s" if use_pg else "?"
-            cur.execute(
-                f"""SELECT id, ts, event_name, visitor_id, user_id,
-                    session_id, source, success, error_code, meta
-                    FROM events
-                    ORDER BY ts DESC LIMIT {ph}""",
-                (limit,)
-            )
-            rows = cur.fetchall()
-            if use_pg:
-                keys = [d[0] for d in cur.description]
-                return [dict(zip(keys, r)) for r in rows]
-            return [dict(r) for r in rows]
-    except Exception as e:
-        logger.error("get_recent_events failed: %s", e)
-        return []
-
-
-def get_user_list(limit: int = 100, offset: int = 0) -> list:
-    """Returns authenticated users with aggregated activity."""
-    try:
-        with get_db() as (conn, cur, use_pg):
-            if conn is None:
-                return []
-            lph = "%s" if use_pg else "?"
+                return empty
+            ph = _placeholder(use_pg)
+            d1, d7, d30 = _cutoff("today"), _cutoff("7d"), _cutoff("30d")
             cur.execute(
                 f"""SELECT
-                    user_id, user_email,
-                    MIN(started_at)     as first_seen,
-                    MAX(last_active_at) as last_active,
-                    MAX(is_google_authed) as google_authed,
-                    SUM(certs_generated)  as total_certs,
-                    SUM(emails_attempted) as total_email_attempts,
-                    SUM(emails_succeeded) as total_email_success,
-                    SUM(emails_failed)    as total_email_failed
-                    FROM sessions
-                    WHERE user_id IS NOT NULL
-                    GROUP BY user_id, user_email
-                    ORDER BY MAX(last_active_at) DESC
-                    LIMIT {lph} OFFSET {lph}""",
-                (limit, offset)
+                    COUNT(DISTINCT CASE WHEN date >= {ph} THEN visitor_id END),
+                    COUNT(DISTINCT CASE WHEN date >= {ph} THEN visitor_id END),
+                    COUNT(DISTINCT CASE WHEN date >= {ph} THEN visitor_id END),
+                    COUNT(DISTINCT visitor_id)
+                    FROM events WHERE visitor_id IS NOT NULL""",
+                (d1, d7, d30),
             )
-            rows = cur.fetchall()
-            if use_pg:
-                keys = [d[0] for d in cur.description]
-                return [dict(zip(keys, r)) for r in rows]
-            return [dict(r) for r in rows]
+            dau, wau, mau, total = cur.fetchone()
+            cur.execute(
+                f"""SELECT
+                    SUM(CASE WHEN first_date >= {ph} THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN first_date >= {ph} THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN first_date >= {ph} THEN 1 ELSE 0 END)
+                    FROM (SELECT visitor_id, MIN(date) AS first_date FROM events
+                          WHERE visitor_id IS NOT NULL GROUP BY visitor_id) t""",
+                (d1, d7, d30),
+            )
+            n1, n7, n30 = cur.fetchone()
+            cur.execute("SELECT COUNT(DISTINCT user_id) FROM sessions WHERE user_id IS NOT NULL")
+            signed_in = cur.fetchone()[0]
+            return {
+                "db_available": True,
+                "today": int(dau or 0), "last_7_days": int(wau or 0),
+                "last_30_days": int(mau or 0), "all_time": int(total or 0),
+                "new_today": int(n1 or 0), "new_7_days": int(n7 or 0),
+                "new_30_days": int(n30 or 0),
+                "signed_in_users": int(signed_in or 0),
+            }
     except Exception as e:
-        logger.error("get_user_list failed: %s", e)
+        logger.error("get_active_users failed: %s", e)
+        return empty
+
+
+def get_daily_active(days: int = 30) -> list:
+    """Per-day distinct visitors, split into new and returning."""
+    try:
+        start = (datetime.now(timezone.utc) - timedelta(days=days - 1)).date()
+        with get_db() as (conn, cur, use_pg):
+            if conn is None:
+                return []
+            ph = _placeholder(use_pg)
+            cur.execute(
+                f"""SELECT date, COUNT(DISTINCT visitor_id) FROM events
+                    WHERE visitor_id IS NOT NULL AND date >= {ph} GROUP BY date""",
+                (start.isoformat(),),
+            )
+            active = {r[0]: int(r[1]) for r in cur.fetchall()}
+            cur.execute(
+                f"""SELECT first_date, COUNT(*) FROM
+                    (SELECT visitor_id, MIN(date) AS first_date FROM events
+                     WHERE visitor_id IS NOT NULL GROUP BY visitor_id) t
+                    WHERE first_date >= {ph} GROUP BY first_date""",
+                (start.isoformat(),),
+            )
+            new = {r[0]: int(r[1]) for r in cur.fetchall()}
+        out = []
+        for i in range(days):
+            d = (start + timedelta(days=i)).isoformat()
+            a, n = active.get(d, 0), new.get(d, 0)
+            out.append({"date": d, "active": a, "new": n, "returning": max(a - n, 0)})
+        return out
+    except Exception as e:
+        logger.error("get_daily_active failed: %s", e)
         return []
 
 
-def get_user_journey(user_id: str) -> list:
-    """Returns the ordered event timeline for a specific user."""
+def get_people_funnel(range_type: str = "30d") -> list:
+    """How many distinct people reached each product step in the range."""
     try:
         with get_db() as (conn, cur, use_pg):
             if conn is None:
                 return []
-            ph = "%s" if use_pg else "?"
-            cur.execute(
-                f"""SELECT ts, event_name, source, success, error_code, meta
-                    FROM events
-                    WHERE user_id={ph} OR visitor_id={ph}
-                    ORDER BY ts ASC LIMIT 200""",
-                (user_id, user_id)
+            ph = _placeholder(use_pg)
+            cutoff = _cutoff(range_type)
+            cols = ", ".join(
+                f"COUNT(DISTINCT CASE WHEN {cond} THEN visitor_id END)"
+                for _, _, cond in _FUNNEL_STEPS
             )
-            rows = cur.fetchall()
-            if use_pg:
-                keys = [d[0] for d in cur.description]
-                return [dict(zip(keys, r)) for r in rows]
-            return [dict(r) for r in rows]
+            where = "visitor_id IS NOT NULL" + (f" AND date >= {ph}" if cutoff else "")
+            cur.execute(f"SELECT {cols} FROM events WHERE {where}", (cutoff,) if cutoff else ())
+            row = cur.fetchone()
+            return [
+                {"key": key, "label": label, "people": int(row[i] or 0)}
+                for i, (key, label, _) in enumerate(_FUNNEL_STEPS)
+            ]
     except Exception as e:
-        logger.error("get_user_journey failed: %s", e)
+        logger.error("get_people_funnel failed: %s", e)
         return []
+
+
+def get_breakdown(dimension: str, range_type: str = "30d", limit: int = 25) -> list:
+    """
+    Visitors first seen in the range, grouped by source / campaign / landing
+    page / country, with how far each group got in the funnel.
+    """
+    column = _BREAKDOWN_COLUMNS.get(dimension)
+    if not column:
+        return []
+    try:
+        with get_db() as (conn, cur, use_pg):
+            if conn is None:
+                return []
+            ph = _placeholder(use_pg)
+            cutoff = _cutoff(range_type)
+            sums = ", ".join(
+                f"COALESCE(SUM(f.{key}), 0) AS {key}" for key, _, _ in _FUNNEL_STEPS[1:]
+            )
+            where = f"WHERE v.first_date >= {ph}" if cutoff else ""
+            params = ((cutoff,) if cutoff else ()) + (limit,)
+            cur.execute(
+                f"""SELECT COALESCE(NULLIF(v.{column}, ''), '(not set)') AS label,
+                           COUNT(*) AS visitors, {sums}
+                    FROM visitors v
+                    LEFT JOIN ({_flags_subquery()}) f ON f.visitor_id = v.visitor_id
+                    {where}
+                    GROUP BY COALESCE(NULLIF(v.{column}, ''), '(not set)')
+                    ORDER BY COUNT(*) DESC
+                    LIMIT {ph}""",
+                params,
+            )
+            return [
+                {k: (int(v) if k != "label" else v) for k, v in row.items()}
+                for row in _dicts(cur, cur.fetchall(), use_pg)
+            ]
+    except Exception as e:
+        logger.error("get_breakdown failed: %s", e)
+        return []
+
+
+def _like(q: str) -> str:
+    return "%" + q.lower().replace("\\", "").replace("%", "").replace("_", "") + "%"
+
+
+def search_users(q: str = "", limit: int = 50, offset: int = 0) -> dict:
+    """
+    People who signed in with Google, newest activity first. q matches the
+    account email or user id. Totals cover everything their browsers did.
+    """
+    try:
+        with get_db() as (conn, cur, use_pg):
+            if conn is None:
+                return {"users": [], "total": 0}
+            ph = _placeholder(use_pg)
+            where, params = "user_id IS NOT NULL", []
+            if q:
+                where += f" AND (LOWER(COALESCE(user_email, '')) LIKE {ph} OR user_id = {ph})"
+                params += [_like(q), q.strip()]
+
+            cur.execute(f"SELECT COUNT(DISTINCT user_id) FROM sessions WHERE {where}", params)
+            total = int(cur.fetchone()[0] or 0)
+            cur.execute(
+                f"""SELECT user_id, MAX(user_email) AS user_email,
+                           MIN(started_at) AS first_seen, MAX(last_active_at) AS last_active
+                    FROM sessions WHERE {where}
+                    GROUP BY user_id ORDER BY MAX(last_active_at) DESC
+                    LIMIT {ph} OFFSET {ph}""",
+                params + [limit, offset],
+            )
+            users = _dicts(cur, cur.fetchall(), use_pg)
+            if not users:
+                return {"users": [], "total": total}
+
+            ids = [u["user_id"] for u in users]
+            visitors_of = _visitor_ids_for_users(cur, ph, ids)
+            all_vids = sorted({v for vs in visitors_of.values() for v in vs})
+            owner = {v: uid for uid, vs in visitors_of.items() for v in vs}
+            stats = {uid: {"certificates": 0, "emails_sent": 0, "emails_failed": 0,
+                           "first_event": None, "last_event": None} for uid in ids}
+
+            cond = f"user_id IN ({','.join([ph] * len(ids))})"
+            args = list(ids)
+            if all_vids:
+                cond += f" OR visitor_id IN ({','.join([ph] * len(all_vids))})"
+                args += all_vids
+            cur.execute(
+                f"""SELECT user_id, visitor_id, event_name, source, ts, meta
+                    FROM events WHERE {cond}""",
+                args,
+            )
+            for row in _dicts(cur, cur.fetchall(), use_pg):
+                uid = row["user_id"] if row["user_id"] in stats else owner.get(row["visitor_id"])
+                if uid is None:
+                    continue
+                st = stats[uid]
+                ts = row["ts"]
+                st["first_event"] = ts if st["first_event"] is None else min(st["first_event"], ts)
+                st["last_event"] = ts if st["last_event"] is None else max(st["last_event"], ts)
+                name = row["event_name"]
+                if name == "certificate_generated":
+                    count = _parse_meta(row["meta"]).get("certificates_count")
+                    st["certificates"] += count if isinstance(count, int) and count > 0 else 1
+                elif name == "email_send_completed" and row["source"] == "backend":
+                    st["emails_sent"] += 1
+                elif name == "email_send_failed":
+                    st["emails_failed"] += 1
+
+            attribution = _first_attribution(cur, ph, use_pg, visitors_of)
+            for u in users:
+                st = stats[u["user_id"]]
+                u.update({
+                    "certificates": st["certificates"],
+                    "emails_sent": st["emails_sent"],
+                    "emails_failed": st["emails_failed"],
+                    "devices": len(visitors_of.get(u["user_id"], [])),
+                    "first_seen": min(x for x in (u["first_seen"], st["first_event"]) if x),
+                    "last_active": max(x for x in (u["last_active"], st["last_event"]) if x),
+                    **attribution.get(u["user_id"], {}),
+                })
+            return {"users": users, "total": total}
+    except Exception as e:
+        logger.error("search_users failed: %s", e)
+        return {"users": [], "total": 0}
+
+
+def _visitor_ids_for_users(cur, ph, user_ids: list) -> dict:
+    """Map user_id → browser visitor_ids, from sessions and sign-in events."""
+    if not user_ids:
+        return {}
+    marks = ",".join([ph] * len(user_ids))
+    cur.execute(
+        f"""SELECT DISTINCT user_id, visitor_id FROM sessions
+            WHERE user_id IN ({marks}) AND visitor_id IS NOT NULL
+            UNION
+            SELECT DISTINCT user_id, visitor_id FROM events
+            WHERE user_id IN ({marks}) AND visitor_id IS NOT NULL""",
+        list(user_ids) * 2,
+    )
+    out: dict = {}
+    for uid, vid in cur.fetchall():
+        out.setdefault(uid, set()).add(vid)
+    return {k: sorted(v) for k, v in out.items()}
+
+
+_ATTRIBUTION_FIELDS = ("source", "referrer_host", "utm_source", "utm_medium",
+                       "utm_campaign", "landing_path", "country")
+
+
+def _first_attribution(cur, ph, use_pg, visitors_of: dict) -> dict:
+    """For each user, the attribution of their earliest-seen browser."""
+    vids = sorted({v for vs in visitors_of.values() for v in vs})
+    if not vids:
+        return {}
+    cur.execute(
+        f"""SELECT visitor_id, first_seen, {', '.join(_ATTRIBUTION_FIELDS)}
+            FROM visitors WHERE visitor_id IN ({','.join([ph] * len(vids))})""",
+        vids,
+    )
+    rows = {r["visitor_id"]: r for r in _dicts(cur, cur.fetchall(), use_pg)}
+    out = {}
+    for uid, vs in visitors_of.items():
+        known = [rows[v] for v in vs if v in rows]
+        if known:
+            first = min(known, key=lambda r: r["first_seen"])
+            out[uid] = {k: first[k] for k in _ATTRIBUTION_FIELDS}
+    return out
+
+
+def search_visitors(q: str = "", limit: int = 50, offset: int = 0) -> dict:
+    """
+    Every browser seen since source tracking started, newest first, with the
+    furthest funnel step reached and the account email if they signed in.
+    q matches visitor id, source, campaign, country, landing page or email.
+    """
+    try:
+        with get_db() as (conn, cur, use_pg):
+            if conn is None:
+                return {"visitors": [], "total": 0}
+            ph = _placeholder(use_pg)
+            linked = """SELECT visitor_id, MAX(user_id) AS user_id, MAX(user_email) AS user_email
+                        FROM sessions WHERE user_id IS NOT NULL AND visitor_id IS NOT NULL
+                        GROUP BY visitor_id"""
+            where, params = "", []
+            if q:
+                like = _like(q)
+                fields = ["v.visitor_id", "v.source", "v.utm_campaign", "v.country",
+                          "v.landing_path", "s.user_email"]
+                where = "WHERE " + " OR ".join(
+                    f"LOWER(COALESCE({f}, '')) LIKE {ph}" for f in fields)
+                params = [like] * len(fields)
+            base = f"""FROM visitors v
+                       LEFT JOIN ({_flags_subquery()}) f ON f.visitor_id = v.visitor_id
+                       LEFT JOIN ({linked}) s ON s.visitor_id = v.visitor_id
+                       {where}"""
+            cur.execute(f"SELECT COUNT(*) {base}", params)
+            total = int(cur.fetchone()[0] or 0)
+            steps = ", ".join(f"COALESCE(f.{k}, 0) AS {k}" for k, _, _ in _FUNNEL_STEPS[1:])
+            cur.execute(
+                f"""SELECT v.visitor_id, v.first_seen, v.last_seen,
+                           {', '.join('v.' + c for c in _ATTRIBUTION_FIELDS)},
+                           {steps}, s.user_id, s.user_email
+                    {base}
+                    ORDER BY v.last_seen DESC LIMIT {ph} OFFSET {ph}""",
+                params + [limit, offset],
+            )
+            return {"visitors": _dicts(cur, cur.fetchall(), use_pg), "total": total}
+    except Exception as e:
+        logger.error("search_visitors failed: %s", e)
+        return {"visitors": [], "total": 0}
+
+
+def get_journey(user_id: Optional[str] = None, visitor_id: Optional[str] = None,
+                limit: int = 500) -> dict:
+    """
+    Full timeline for one person: every event from every browser they used,
+    including what they did before signing in. Newest `limit` events, oldest first.
+    """
+    try:
+        with get_db() as (conn, cur, use_pg):
+            if conn is None:
+                return {"events": []}
+            ph = _placeholder(use_pg)
+            email = None
+            if user_id:
+                vids = _visitor_ids_for_users(cur, ph, [user_id]).get(user_id, [])
+                cur.execute(
+                    f"SELECT MAX(user_email) FROM sessions WHERE user_id={ph}", (user_id,))
+                email = cur.fetchone()[0]
+            elif visitor_id:
+                vids = [visitor_id]
+                cur.execute(
+                    f"""SELECT MAX(user_id), MAX(user_email) FROM sessions
+                        WHERE visitor_id={ph} AND user_id IS NOT NULL""",
+                    (visitor_id,),
+                )
+                row = cur.fetchone()
+                if row and row[0]:
+                    user_id, email = row[0], row[1]
+                    vids = _visitor_ids_for_users(cur, ph, [user_id]).get(user_id, [visitor_id])
+            else:
+                return {"events": []}
+
+            cond, args = [], []
+            if user_id:
+                cond.append(f"user_id={ph}")
+                args.append(user_id)
+            if vids:
+                cond.append(f"visitor_id IN ({','.join([ph] * len(vids))})")
+                args += vids
+            cur.execute(
+                f"""SELECT ts, event_name, visitor_id, source, success, error_code, meta
+                    FROM events WHERE {' OR '.join(cond)}
+                    ORDER BY ts DESC LIMIT {ph}""",
+                args + [limit],
+            )
+            events = _dicts(cur, cur.fetchall(), use_pg)
+            events.reverse()
+            for ev in events:
+                ev["meta"] = _parse_meta(ev["meta"])
+
+            attribution = _first_attribution(cur, ph, use_pg, {"_": vids}).get("_", {})
+            return {
+                "user_id": user_id, "user_email": email, "visitor_ids": vids,
+                "attribution": attribution, "events": events,
+            }
+    except Exception as e:
+        logger.error("get_journey failed: %s", e)
+        return {"events": []}
 
 
 def get_health() -> dict:

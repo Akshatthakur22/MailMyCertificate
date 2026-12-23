@@ -45,14 +45,15 @@ export function AnalyticsTracker() {
   const lastPathRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pathname) return;
+    // The admin dashboard is not part of the product: don't count the owner as a visitor
+    if (!pathname || pathname.startsWith('/admin')) return;
 
     if (lastPathRef.current === pathname) return;
     lastPathRef.current = pathname;
 
     trackPageView(pathname);
     // Also send page view to our backend for real visitor counting
-    trackPageViewBackend();
+    trackPageViewBackend(pathname);
 
     const firePageEvent = PAGE_EVENT_MAP[pathname];
     if (firePageEvent) {

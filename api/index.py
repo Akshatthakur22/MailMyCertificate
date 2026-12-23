@@ -12,6 +12,7 @@ import hmac
 import hashlib
 import urllib.request
 import urllib.error
+from urllib.parse import urlparse
 from datetime import timedelta
 from cryptography.fernet import Fernet, InvalidToken
 import google.auth.transport.requests
@@ -67,8 +68,9 @@ try:
     _load_local_module("analytics_db")
     from analytics_db import (
         init_db, record_event, record_unique_visitor, upsert_session,
-        get_overview, get_daily_trend, get_recent_events,
-        get_user_list, get_user_journey, get_health,
+        get_overview, get_health, build_attribution,
+        get_active_users, get_daily_active, get_people_funnel, get_breakdown,
+        search_users, search_visitors, get_journey,
         register_verification_certificates, get_verification_certificate,
     )
     _analytics_ready = init_db()
@@ -82,10 +84,14 @@ except Exception as _ae:
     def record_unique_visitor(*a, **kw): return False  # noqa: E302
     def upsert_session(*a, **kw): return False         # noqa: E302
     def get_overview(*a, **kw): return {"db_available": False}  # noqa: E302
-    def get_daily_trend(*a, **kw): return []           # noqa: E302
-    def get_recent_events(*a, **kw): return []         # noqa: E302
-    def get_user_list(*a, **kw): return []             # noqa: E302
-    def get_user_journey(*a, **kw): return []          # noqa: E302
+    def build_attribution(*a, **kw): return {}         # noqa: E302
+    def get_active_users(*a, **kw): return {"db_available": False}  # noqa: E302
+    def get_daily_active(*a, **kw): return []          # noqa: E302
+    def get_people_funnel(*a, **kw): return []         # noqa: E302
+    def get_breakdown(*a, **kw): return []             # noqa: E302
+    def search_users(*a, **kw): return {"users": [], "total": 0}  # noqa: E302
+    def search_visitors(*a, **kw): return {"visitors": [], "total": 0}  # noqa: E302
+    def get_journey(*a, **kw): return {"events": []}   # noqa: E302
     def get_health(*a, **kw): return {"db_available": False}  # noqa: E302
     def register_verification_certificates(*a, **kw): return None  # noqa: E302
     def get_verification_certificate(*a, **kw): return None  # noqa: E302
@@ -402,78 +408,95 @@ def admin_logout():
 # ADMIN ANALYTICS API ROUTES  (all require admin session)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+_ADMIN_RANGES = ('today', '7d', '30d', '90d', 'all')
+
+
+def _admin_range(default: str = '30d') -> str:
+    value = request.args.get('range', default)
+    return value if value in _ADMIN_RANGES else default
+
+
+def _int_arg(name: str, default: int, low: int, high: int) -> int:
+    try:
+        value = int(request.args.get(name, default))
+    except (ValueError, TypeError):
+        value = default
+    return min(max(value, low), high)
+
+
 @app.route('/api/admin/overview', methods=['GET'])
 @app.route('/admin/overview', methods=['GET'])
 @require_admin
 def admin_overview():
     """
-    Returns aggregated product KPIs.
-    Query param: range = today | 7d | 30d | all (default: all)
+    Active users (distinct people), the people funnel and volume totals.
+    Query param: range = today | 7d | 30d | 90d | all (default: 30d)
     """
-    range_type = request.args.get('range', 'all')
-    if range_type not in ('today', '7d', '30d', 'all'):
-        range_type = 'all'
-
-    today_stats = get_overview('today')
-    range_stats = get_overview(range_type)
-
+    range_type = _admin_range()
     return jsonify({
         "range": range_type,
-        "today": today_stats,
-        "period": range_stats,
-        "db_available": range_stats.get('db_available', False),
+        "active": get_active_users(),
+        "funnel": get_people_funnel(range_type),
+        "volume": get_overview(range_type),
+        "db_available": get_health().get('db_available', False),
     })
 
 
-@app.route('/api/admin/trends', methods=['GET'])
-@app.route('/admin/trends', methods=['GET'])
+@app.route('/api/admin/traffic', methods=['GET'])
+@app.route('/admin/traffic', methods=['GET'])
 @require_admin
-def admin_trends():
-    """Daily trend data for charts. Query param: days = 7 | 30 | 90"""
-    try:
-        days = int(request.args.get('days', 30))
-    except (ValueError, TypeError):
-        days = 30
-    days = min(max(days, 7), 90)
-    return jsonify({"days": days, "data": get_daily_trend(days)})
+def admin_traffic():
+    """Daily distinct visitors, new vs returning. Query param: days = 7..90"""
+    days = _int_arg('days', 30, 7, 90)
+    return jsonify({"days": days, "data": get_daily_active(days)})
 
 
-@app.route('/api/admin/events', methods=['GET'])
-@app.route('/admin/events', methods=['GET'])
+@app.route('/api/admin/breakdown', methods=['GET'])
+@app.route('/admin/breakdown', methods=['GET'])
 @require_admin
-def admin_events():
-    """Recent events feed. Query param: limit (max 200)"""
-    try:
-        limit = int(request.args.get('limit', 50))
-    except (ValueError, TypeError):
-        limit = 50
-    limit = min(max(limit, 1), 200)
-    events = get_recent_events(limit)
-    return jsonify({"events": events, "count": len(events)})
+def admin_breakdown():
+    """Visitors by source | campaign | landing | country, with funnel columns."""
+    dimension = request.args.get('dimension', 'source')
+    range_type = _admin_range()
+    return jsonify({
+        "dimension": dimension,
+        "range": range_type,
+        "rows": get_breakdown(dimension, range_type),
+    })
 
 
 @app.route('/api/admin/users', methods=['GET'])
 @app.route('/admin/users', methods=['GET'])
 @require_admin
 def admin_users():
-    """User activity list (authenticated users only). Supports pagination."""
-    try:
-        limit = int(request.args.get('limit', 50))
-        offset = int(request.args.get('offset', 0))
-    except (ValueError, TypeError):
-        limit, offset = 50, 0
-    limit = min(max(limit, 1), 200)
-    users = get_user_list(limit, offset)
-    return jsonify({"users": users, "count": len(users), "offset": offset})
+    """Signed-in users, searchable by email. Query: q, limit, offset"""
+    q = (request.args.get('q') or '').strip()[:100]
+    limit = _int_arg('limit', 50, 1, 200)
+    offset = _int_arg('offset', 0, 0, 1_000_000)
+    return jsonify({**search_users(q, limit, offset), "offset": offset, "limit": limit})
 
 
-@app.route('/api/admin/users/<user_id>/journey', methods=['GET'])
-@app.route('/admin/users/<user_id>/journey', methods=['GET'])
+@app.route('/api/admin/visitors', methods=['GET'])
+@app.route('/admin/visitors', methods=['GET'])
 @require_admin
-def admin_user_journey(user_id: str):
-    """Timeline of events for a specific user."""
-    journey = get_user_journey(user_id)
-    return jsonify({"user_id": user_id, "events": journey})
+def admin_visitors():
+    """All tracked browsers, searchable by id, source, campaign, country, page or email."""
+    q = (request.args.get('q') or '').strip()[:100]
+    limit = _int_arg('limit', 50, 1, 200)
+    offset = _int_arg('offset', 0, 0, 1_000_000)
+    return jsonify({**search_visitors(q, limit, offset), "offset": offset, "limit": limit})
+
+
+@app.route('/api/admin/journey', methods=['GET'])
+@app.route('/admin/journey', methods=['GET'])
+@require_admin
+def admin_journey():
+    """Full timeline for one person. Query: user_id or visitor_id"""
+    user_id = (request.args.get('user_id') or '').strip()[:64] or None
+    visitor_id = (request.args.get('visitor_id') or '').strip()[:64] or None
+    if not user_id and not visitor_id:
+        return jsonify({"error": "user_id or visitor_id is required"}), 400
+    return jsonify(get_journey(user_id=user_id, visitor_id=visitor_id))
 
 
 @app.route('/api/admin/health', methods=['GET'])
@@ -524,7 +547,16 @@ def ingest_frontend_event():
 
     # Special handling for page views (tracks unique visitors)
     if event_name == 'page_viewed' and visitor_id:
-        record_unique_visitor(visitor_id)
+        attribution = build_attribution(
+            meta,
+            request.headers.get('X-Vercel-IP-Country'),
+            urlparse(get_app_url()).hostname,
+        )
+        record_unique_visitor(
+            visitor_id,
+            meta={'path': attribution.get('landing_path')},
+            attribution=attribution,
+        )
     else:
         record_event(
             event_name=event_name,

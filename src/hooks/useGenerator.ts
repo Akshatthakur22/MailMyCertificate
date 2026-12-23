@@ -353,6 +353,12 @@ export function useGenerator() {
                         },
                         { dedupeKey: `${sessionId}-gen-done-${total}` }
                     );
+                    // Also record it server-side, for the admin funnel and per-user totals
+                    trackBackendEvent('certificate_generated', {
+                        certificates_count: total - failedCount,
+                        failed_count: failedCount,
+                        generation_method: generationMethod,
+                    });
 
                     if (priorGenerations > 0) {
                         trackEvent(

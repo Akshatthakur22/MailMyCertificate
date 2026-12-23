@@ -299,6 +299,7 @@ export default function PrivacyPolicy() {
                                     <li>Browser type and version</li>
                                     <li>Device information</li>
                                     <li>Error logs and crash diagnostics</li>
+                                    <li>How you arrived at the site (the referring website&apos;s domain and any campaign tags in the link) and your approximate country</li>
                                     <li>Usage analytics, which may be associated with the Google account email used for Gmail delivery</li>
                                 </ul>
 
@@ -395,9 +396,10 @@ export default function PrivacyPolicy() {
                                     </li>
                                     <li>
                                         <strong>How It Is Used:</strong> Your account email is used
-                                        to identify your signed-in session; to record usage analytics
-                                        for that session, such as how many certificates were sent and
-                                        whether sends succeeded (see Section 5.5); and to derive an
+                                        to identify your signed-in session; to link usage analytics
+                                        from your browser to your account, such as how many
+                                        certificates were generated and sent and whether sends
+                                        succeeded (see Section 5.5); and to derive an
                                         organizer ID so that recipients who unsubscribe from your
                                         emails are not emailed again by you (see Section 5.2).
                                     </li>
@@ -793,14 +795,26 @@ export default function PrivacyPolicy() {
 
                                 <ul className="space-y-3 pl-5 list-disc marker:text-accent text-foreground/80">
                                     <li>
-                                        Locally generated visitor ID and page/navigation events
+                                        A random visitor ID generated and stored in your browser
                                     </li>
                                     <li>
-                                        Page path and navigation flow (no personal data)
+                                        The page paths you visit, without query strings, and the
+                                        order in which you use features
                                     </li>
                                     <li>
-                                        Feature usage (e.g., &quot;template_uploaded&quot;,
-                                        &quot;certificate_generated&quot;) with aggregate counts only
+                                        How you first arrived: the referring website&apos;s domain
+                                        (not its full address), any campaign tags in the link
+                                        (utm_source, utm_medium, utm_campaign), and the first page
+                                        you opened
+                                    </li>
+                                    <li>
+                                        Your approximate country, provided by our hosting provider
+                                        from your connection. We do not store your IP address.
+                                    </li>
+                                    <li>
+                                        Feature usage events (e.g., &quot;template_selected&quot;,
+                                        &quot;certificate_generated&quot;) and how many certificates
+                                        were generated or emails sent
                                     </li>
                                     <li>
                                         Browser type and device category (non-identifying)
@@ -812,10 +826,13 @@ export default function PrivacyPolicy() {
 
                                 <p className="mt-4">
                                     The client analytics event code does not intentionally send
-                                    participant row data or certificate contents. The backend
-                                    analytics database does store the connected Google account
-                                    email and a hashed account identifier with usage aggregates.
-                                    We use these to see how the service is used.
+                                    participant row data or certificate contents. If you sign in
+                                    with Google, the activity recorded under your browser&apos;s
+                                    visitor ID, including activity before you signed in, is linked
+                                    to your connected Google account email and a hashed account
+                                    identifier. We use this only to understand how the service is
+                                    used and to support you. It is not sold, shared with third
+                                    parties, used for advertising, or used to train AI/ML models.
                                 </p>
 
                                 <h3 className="font-semibold text-lg mt-6 mb-3 text-foreground">

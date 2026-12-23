@@ -123,11 +123,35 @@ export function trackBackendEvent(
 }
 
 /**
+ * Where this visit came from: the page path, the referring site's hostname
+ * (never the full referrer URL) and any UTM tags. The backend keeps only the
+ * first touch per visitor, so later visits never overwrite the original source.
+ */
+function getPageAttribution(path?: string): Record<string, string> {
+  const meta: Record<string, string> = {};
+  try {
+    meta.path = path ?? window.location.pathname;
+    if (document.referrer) {
+      const host = new URL(document.referrer).hostname;
+      if (host && host !== window.location.hostname) meta.referrer_host = host;
+    }
+    const params = new URLSearchParams(window.location.search);
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign']) {
+      const value = params.get(key);
+      if (value) meta[key] = value.slice(0, 100);
+    }
+  } catch {
+    // Attribution is best-effort and must never break the page
+  }
+  return meta;
+}
+
+/**
  * Track a page view + unique visitor in one call.
  * Called from AnalyticsProvider on every route change.
  */
-export function trackPageView(): void {
-  trackBackendEvent('page_viewed');
+export function trackPageView(path?: string): void {
+  trackBackendEvent('page_viewed', getPageAttribution(path));
 }
 
 // ─── Email send headers (attach to every /api/send-email request) ──────────────
@@ -162,48 +186,101 @@ export function buildLoginUrl(baseUrl: string): string {
 
 // ─── Admin API client ──────────────────────────────────────────────────────────
 
+export type AdminRange = 'today' | '7d' | '30d' | '90d' | 'all';
+export type BreakdownDimension = 'source' | 'campaign' | 'landing' | 'country';
+
+export interface AdminActiveUsers {
+  db_available: boolean;
+  today: number;
+  last_7_days: number;
+  last_30_days: number;
+  all_time: number;
+  new_today: number;
+  new_7_days: number;
+  new_30_days: number;
+  signed_in_users: number;
+}
+
+export interface AdminFunnelStep {
+  key: 'visited' | 'tool' | 'data' | 'generated' | 'signed_in' | 'sent';
+  label: string;
+  people: number;
+}
+
 export interface AdminOverview {
-  range: string;
-  today: Record<string, number>;
-  period: Record<string, number>;
+  range: AdminRange;
+  active: AdminActiveUsers;
+  funnel: AdminFunnelStep[];
+  volume: Record<string, number>;
   db_available: boolean;
 }
 
-export interface AdminTrend {
+export interface AdminDailyActive {
   date: string;
-  unique_visitors: number;
-  tool_opens: number;
-  certs_generated: number;
-  cert_count: number;
-  email_attempts: number;
-  email_success: number;
-  email_failed: number;
-  oauth_success: number;
+  active: number;
+  new: number;
+  returning: number;
 }
 
-export interface AdminEvent {
-  id: string;
-  ts: number;
-  event_name: string;
-  visitor_id: string | null;
-  user_id: string | null;
-  session_id: string | null;
-  source: string;
-  success: number;
-  error_code: string | null;
-  meta: string | null;
+/** Funnel flags shared by breakdown rows and visitor rows (0/1 or counts). */
+export interface AdminFunnelCounts {
+  tool: number;
+  data: number;
+  generated: number;
+  signed_in: number;
+  sent: number;
 }
 
-export interface AdminUser {
+export interface AdminBreakdownRow extends AdminFunnelCounts {
+  label: string;
+  visitors: number;
+}
+
+export interface AdminAttribution {
+  source?: string | null;
+  referrer_host?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  landing_path?: string | null;
+  country?: string | null;
+}
+
+export interface AdminUser extends AdminAttribution {
   user_id: string;
   user_email: string | null;
   first_seen: number;
   last_active: number;
-  google_authed: number;
-  total_certs: number;
-  total_email_attempts: number;
-  total_email_success: number;
-  total_email_failed: number;
+  certificates: number;
+  emails_sent: number;
+  emails_failed: number;
+  devices: number;
+}
+
+export interface AdminVisitor extends AdminAttribution, AdminFunnelCounts {
+  visitor_id: string;
+  first_seen: number;
+  last_seen: number;
+  user_id: string | null;
+  user_email: string | null;
+}
+
+export interface AdminJourneyEvent {
+  ts: number;
+  event_name: string;
+  visitor_id: string | null;
+  source: string;
+  success: number;
+  error_code: string | null;
+  meta: Record<string, unknown>;
+}
+
+export interface AdminJourney {
+  user_id?: string | null;
+  user_email?: string | null;
+  visitor_ids?: string[];
+  attribution?: AdminAttribution;
+  events: AdminJourneyEvent[];
 }
 
 export interface AdminHealth {
@@ -246,29 +323,39 @@ export const adminApi = {
     await _adminFetch('/api/admin/auth/logout', { method: 'POST' });
   },
 
-  /** KPI overview. range: today | 7d | 30d | all */
-  async overview(range: 'today' | '7d' | '30d' | 'all' = 'all'): Promise<AdminOverview> {
+  /** Active users, people funnel and volume totals for a range. */
+  async overview(range: AdminRange = '30d'): Promise<AdminOverview> {
     return _adminFetch(`/api/admin/overview?range=${range}`);
   },
 
-  /** Daily trend data. days: 7 | 30 | 90 */
-  async trends(days: 7 | 30 | 90 = 30): Promise<{ days: number; data: AdminTrend[] }> {
-    return _adminFetch(`/api/admin/trends?days=${days}`);
+  /** Distinct visitors per day, new vs returning. */
+  async traffic(days: 7 | 30 | 90 = 30): Promise<{ days: number; data: AdminDailyActive[] }> {
+    return _adminFetch(`/api/admin/traffic?days=${days}`);
   },
 
-  /** Recent events feed. */
-  async events(limit = 50): Promise<{ events: AdminEvent[]; count: number }> {
-    return _adminFetch(`/api/admin/events?limit=${limit}`);
+  /** Visitors grouped by source, campaign, landing page or country. */
+  async breakdown(dimension: BreakdownDimension, range: AdminRange = '30d'): Promise<{ rows: AdminBreakdownRow[] }> {
+    return _adminFetch(`/api/admin/breakdown?dimension=${dimension}&range=${range}`);
   },
 
-  /** Authenticated user list. */
-  async users(limit = 50, offset = 0): Promise<{ users: AdminUser[]; count: number; offset: number }> {
-    return _adminFetch(`/api/admin/users?limit=${limit}&offset=${offset}`);
+  /** Signed-in users, searchable by email. */
+  async users(q = '', limit = 50, offset = 0): Promise<{ users: AdminUser[]; total: number }> {
+    const params = new URLSearchParams({ q, limit: String(limit), offset: String(offset) });
+    return _adminFetch(`/api/admin/users?${params}`);
   },
 
-  /** Event timeline for one user. */
-  async userJourney(userId: string): Promise<{ user_id: string; events: AdminEvent[] }> {
-    return _adminFetch(`/api/admin/users/${encodeURIComponent(userId)}/journey`);
+  /** Every tracked browser, searchable by id, source, campaign, country, page or email. */
+  async visitors(q = '', limit = 50, offset = 0): Promise<{ visitors: AdminVisitor[]; total: number }> {
+    const params = new URLSearchParams({ q, limit: String(limit), offset: String(offset) });
+    return _adminFetch(`/api/admin/visitors?${params}`);
+  },
+
+  /** Full timeline for one person. */
+  async journey(who: { userId?: string; visitorId?: string }): Promise<AdminJourney> {
+    const params = new URLSearchParams();
+    if (who.userId) params.set('user_id', who.userId);
+    if (who.visitorId) params.set('visitor_id', who.visitorId);
+    return _adminFetch(`/api/admin/journey?${params}`);
   },
 
   /** Analytics system health. */
