@@ -383,6 +383,34 @@ export default function PrivacyPolicy() {
                                 </ul>
 
                                 <h3 className="font-semibold text-lg mt-6 mb-4 text-foreground">
+                                    Google Account Email (openid and userinfo.email scopes)
+                                </h3>
+
+                                <ul className="space-y-3 pl-5 list-disc marker:text-accent text-foreground/80">
+                                    <li>
+                                        <strong>Data Accessed:</strong> When you connect Gmail,
+                                        MailMyCertificate receives the email address of the Google
+                                        account you sign in with. It does not receive your name,
+                                        profile photo, contacts, or any other Google account data.
+                                    </li>
+                                    <li>
+                                        <strong>How It Is Used:</strong> Your account email is used
+                                        to identify your signed-in session; to record usage analytics
+                                        for that session, such as how many certificates were sent and
+                                        whether sends succeeded (see Section 5.5); and to derive an
+                                        organizer ID so that recipients who unsubscribe from your
+                                        emails are not emailed again by you (see Section 5.2).
+                                    </li>
+                                    <li>
+                                        <strong>Storage:</strong> Your account email is kept in your
+                                        encrypted session cookie while you are signed in, and in our
+                                        analytics database until you ask us to delete it (see
+                                        Section 6). It is not sold, shared with third parties, used
+                                        for advertising, or used to train AI/ML models.
+                                    </li>
+                                </ul>
+
+                                <h3 className="font-semibold text-lg mt-6 mb-4 text-foreground">
                                     Google Sheets Import (Public CSV Export — No OAuth Scope Required)
                                 </h3>
 
@@ -450,7 +478,6 @@ export default function PrivacyPolicy() {
                                         <div>
                                             <p className="text-base font-bold uppercase tracking-[0.15em] text-black dark:text-black mb-2">
                                                 AI/ML & Foundational Model Compliance
-                                                (2026 Mandate)
                                             </p>
                                             <p className="text-base text-black dark:text-black leading-relaxed">
                                                 <strong>Critical Guarantee:</strong> Data
@@ -967,7 +994,16 @@ export default function PrivacyPolicy() {
 
                                 <p>
                                     Material privacy-related changes will be reflected on
-                                    this page.
+                                    this page, and the &quot;Last updated&quot; date below will
+                                    change.
+                                </p>
+
+                                <p>
+                                    If we change how MailMyCertificate accesses, uses, stores, or
+                                    shares Google user data, we will notify users with a notice in
+                                    the app before the change takes effect and, where required,
+                                    ask for your consent again before using your data in the new
+                                    way.
                                 </p>
                             </Section>
 
