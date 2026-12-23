@@ -274,7 +274,7 @@ export default function PrivacyPolicy() {
                                     </li>
                                     <li>
                                         We do not use Workspace API data (Gmail, Google Sheets)
-                                        for advertising or machine learning.
+                                        for advertising, or to develop, improve, or train AI/ML models.
                                     </li>
                                     <li>
                                         We do not access your Google Sheets or Gmail after
@@ -491,6 +491,13 @@ export default function PrivacyPolicy() {
                                         use Google user data for serving advertisements, and we do not
                                         allow humans to read user data except with affirmative user
                                         consent, for security purposes, or to comply with applicable law.
+                                    </p>
+                                    <p className="mt-3 text-base leading-relaxed text-foreground/85">
+                                        MailMyCertificate does not use Google Workspace API data to
+                                        develop, improve, or train generalized or non-personalized AI
+                                        and/or ML models. MailMyCertificate does not integrate any AI/ML
+                                        models or third-party AI services, and does not transfer Google
+                                        user data to any such service.
                                     </p>
                                 </div>
                             </Section>
