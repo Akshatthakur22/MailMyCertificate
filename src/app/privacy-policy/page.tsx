@@ -512,6 +512,19 @@ export default function PrivacyPolicy() {
                                         , including the Limited Use requirements.
                                     </p>
                                     <p className="mt-3 text-base leading-relaxed text-foreground/85">
+                                        The use of raw or derived user data received from Google
+                                        Workspace APIs (including the Gmail API) will adhere to the{' '}
+                                        <a
+                                            href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-accent font-medium hover:underline"
+                                        >
+                                            Google Workspace API User Data and Developer Policy
+                                        </a>
+                                        , including the Limited Use requirements.
+                                    </p>
+                                    <p className="mt-3 text-base leading-relaxed text-foreground/85">
                                         Specifically, MailMyCertificate limits its use of Google user
                                         data to providing and improving user-facing features that are
                                         visible and prominent in the application&apos;s interface. We do not

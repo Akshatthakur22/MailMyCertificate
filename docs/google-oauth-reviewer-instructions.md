@@ -38,11 +38,11 @@ The Gmail API (`gmail.send` scope) is used only to send outbound emails on behal
 
 Navigate to: **https://mailmycertificate.tech/email**
 
-You will see the email sending interface with a "Connect Gmail" button.
+You will see the email sending interface with a "Sign in with Google" button.
 
 ### Step 2: Trigger OAuth Consent Screen
 
-1. Click the **"Connect Gmail"** button.
+1. Click the **"Sign in with Google"** button.
 2. A Google OAuth popup/redirect will appear showing the consent screen.
 3. The consent screen requests **"Send email on your behalf"** (`gmail.send`) and basic OpenID/email information to identify the connected account.
 4. Click **"Allow"** to grant access.
@@ -54,7 +54,7 @@ To test the full certificate-sending flow, you need:
 
 **Option A — Use the full tool workflow (recommended):**
 1. Go to https://mailmycertificate.tech/tool
-2. Upload any PNG/JPG image as a certificate template (a sample is provided in the repo: `Test_Template.png`)
+2. Click **"Try sample template →"** to load a ready-made template, or upload any PNG/JPG image
 3. Upload a CSV file with columns: `Name`, `Email` (sample below)
 4. Position text fields on the template
 5. Generate certificates
@@ -98,7 +98,7 @@ After completing the flow, confirm:
 
 ### Step 6: Logout
 
-1. Click the user avatar or "Disconnect" button on the email page.
+1. Click **"Disconnect"** on the email page.
 2. The session is cleared. No credentials are retained.
 
 ---
@@ -129,4 +129,4 @@ After completing the flow, confirm:
 
 - **OAuth error "redirect_uri_mismatch":** Ensure the Cloud Console authorized redirect URI is exactly `https://mailmycertificate.tech/api/auth/callback`
 - **"App not verified" warning:** Expected if the app is still in verification. Reviewers can proceed past the warning.
-- **Session expired:** Sessions last 1 hour. Re-authenticate by clicking "Connect Gmail" again.
+- **Session expired:** Sessions last 1 hour. Re-authenticate by clicking "Sign in with Google" again.
